@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>26大班毕业之战</title>
+  <title>旧约概论总复习 · 决战军需与计分指挥台</title>
   <!-- 引入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 引入 Google Fonts: Inter 与 Noto Sans SC -->
@@ -84,7 +84,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 id="siteTitle" data-content-key="site_title" class="text-base sm:text-xl font-black tracking-tight text-white">活动指挥台</h1>
+            <h1 id="siteTitle" data-content-key="site_title" class="text-base sm:text-xl font-black tracking-tight text-white">旧约概论总复习 · 决战指挥台</h1>
             <span id="roleBadge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
               <i class="fa-solid fa-eye text-sky-400"></i> 查看者模式
             </span>
@@ -702,6 +702,7 @@
     let isAdmin = false; // 默认进入为“查看者只读模式”
     let activeTab = 'overview';
     let stageModes = { stage1: 1, stage2: 1, stage3: 1, stage4: 1 };
+    let stageQuestionEditing = { stage1: null, stage2: null };
     let manualAdjTeam = 'red';
     let timerInterval = null;
 
@@ -717,8 +718,8 @@
         blue: { name: '尼希米建筑有限公司（蓝）', manualBonus: 0, bag: [] }
       },
       stages: {
-        stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '' },
-        stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '' },
+        stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
+        stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
         stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '' },
         stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '' }
       },
@@ -751,12 +752,36 @@
       if (!parsed || typeof parsed !== 'object') return;
       const clean = { ...parsed };
       delete clean.adminPin;
+      const incomingStages = clean.stages && typeof clean.stages === 'object' ? clean.stages : {};
+      const mergedStages = { ...state.stages };
+      ['stage1', 'stage2', 'stage3', 'stage4'].forEach((stageId) => {
+        const incoming = incomingStages[stageId] && typeof incomingStages[stageId] === 'object' ? incomingStages[stageId] : {};
+        mergedStages[stageId] = { ...(state.stages[stageId] || {}), ...incoming };
+        if (stageId === 'stage1' || stageId === 'stage2') {
+          const incomingQuestions = Array.isArray(incoming.questions) ? incoming.questions : (state.stages[stageId]?.questions || []);
+          mergedStages[stageId].questions = incomingQuestions
+            .filter(q => q && typeof q === 'object' && typeof q.prompt === 'string')
+            .slice(0, 60)
+            .map((q, index) => ({
+              id: String(q.id || `q_${stageId}_${index}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100),
+              prompt: String(q.prompt || '').slice(0, 2500),
+              options: Array.isArray(q.options) ? q.options.slice(0, 8).map(option => String(option).slice(0, 240)) : []
+            }))
+            .filter(q => q.prompt.trim());
+          const requestedActiveId = incoming.activeQuestionId !== undefined
+            ? incoming.activeQuestionId
+            : state.stages[stageId]?.activeQuestionId;
+          mergedStages[stageId].activeQuestionId = mergedStages[stageId].questions.some(q => q.id === requestedActiveId)
+            ? requestedActiveId
+            : null;
+        }
+      });
       state = {
         ...state,
         ...clean,
         timer: { ...state.timer, ...(clean.timer || {}), running: keepTimerRunning ? Boolean(clean.timer?.running) : false },
         teams: { ...state.teams, ...(clean.teams || {}) },
-        stages: { ...state.stages, ...(clean.stages || {}) },
+        stages: mergedStages,
         announcements: Array.isArray(clean.announcements) ? clean.announcements.slice(0, 40) : (state.announcements || [])
       };
     }
@@ -1862,6 +1887,90 @@
       showToast('关卡规则说明已更新', 'success');
     }
 
+    function saveStageQuestion(stageId) {
+      if (!isAdmin || !['stage1', 'stage2'].includes(stageId) || !state.stages[stageId]) return;
+      const promptInput = document.getElementById(`stageQuestionPrompt_${stageId}`);
+      const optionsInput = document.getElementById(`stageQuestionOptions_${stageId}`);
+      const prompt = String(promptInput?.value || '').trim();
+      if (!prompt) { showToast('请先填写题目内容。', 'error'); promptInput?.focus(); return; }
+      const options = String(optionsInput?.value || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean).slice(0, 8);
+      const stage = state.stages[stageId];
+      if (!Array.isArray(stage.questions)) stage.questions = [];
+      const editingId = stageQuestionEditing[stageId];
+      if (editingId) {
+        const target = stage.questions.find(item => item.id === editingId);
+        if (!target) { stageQuestionEditing[stageId] = null; showToast('要编辑的题目已不存在，请重试。', 'error'); renderStageDetail(stageId); return; }
+        target.prompt = prompt.slice(0, 2500);
+        target.options = options.map(value => value.slice(0, 240));
+      } else {
+        if (stage.questions.length >= 60) { showToast('每关最多保存 60 道题目。', 'error'); return; }
+        stage.questions.push({
+          id: `q_${stageId}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          prompt: prompt.slice(0, 2500),
+          options: options.map(value => value.slice(0, 240))
+        });
+      }
+      stageQuestionEditing[stageId] = null;
+      saveState().then(ok => {
+        if (ok) showToast(editingId ? '题目修改并同步成功。' : '题目已加入题库并同步。', 'success');
+      });
+      renderStageDetail(stageId);
+    }
+
+    function editStageQuestion(stageId, questionId) {
+      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      const question = state.stages[stageId]?.questions?.find(item => item.id === questionId);
+      if (!question) return;
+      stageQuestionEditing[stageId] = questionId;
+      const promptInput = document.getElementById(`stageQuestionPrompt_${stageId}`);
+      const optionsInput = document.getElementById(`stageQuestionOptions_${stageId}`);
+      if (!promptInput || !optionsInput) return;
+      promptInput.value = question.prompt;
+      optionsInput.value = (question.options || []).join('\n');
+      const saveBtn = document.getElementById(`stageQuestionSaveBtn_${stageId}`);
+      const cancelBtn = document.getElementById(`stageQuestionCancelBtn_${stageId}`);
+      if (saveBtn) saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i>保存修改';
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+      promptInput.focus();
+      promptInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditStageQuestion(stageId) {
+      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      stageQuestionEditing[stageId] = null;
+      renderStageDetail(stageId);
+    }
+
+    function setActiveStageQuestion(stageId, questionId) {
+      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      const stage = state.stages[stageId];
+      if (!stage?.questions?.some(item => item.id === questionId)) return;
+      stage.activeQuestionId = questionId;
+      saveState().then(ok => { if (ok) showToast('当前题目已发布，所有观察者会同步看到。', 'success'); });
+      renderStageDetail(stageId);
+    }
+
+    function clearActiveStageQuestion(stageId) {
+      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      state.stages[stageId].activeQuestionId = null;
+      saveState().then(ok => { if (ok) showToast('当前题目已撤下。', 'success'); });
+      renderStageDetail(stageId);
+    }
+
+    function deleteStageQuestion(stageId, questionId) {
+      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      const stage = state.stages[stageId];
+      if (!stage) return;
+      const question = stage.questions?.find(item => item.id === questionId);
+      if (!question) return;
+      if (!window.confirm('确定删除这道题目吗？')) return;
+      stage.questions = stage.questions.filter(item => item.id !== questionId);
+      if (stage.activeQuestionId === questionId) stage.activeQuestionId = null;
+      if (stageQuestionEditing[stageId] === questionId) stageQuestionEditing[stageId] = null;
+      saveState().then(ok => { if (ok) showToast('题目已删除并同步。', 'success'); });
+      renderStageDetail(stageId);
+    }
+
     function updateStageAdminNotes(stageId, val) {
       if (!isAdmin || !state.stages[stageId]) return;
       state.stages[stageId].adminNotes = val;
@@ -2161,8 +2270,8 @@
           blue: { name: '大卫勇士队（蓝）', manualBonus: 0, bag: [] }
         },
         stages: {
-          stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '' },
-          stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '' },
+          stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
+          stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
           stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '' },
           stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '' }
         },
@@ -2380,6 +2489,90 @@
       }).join('');
     }
 
+    // ==================== 第一、二关：公开出题板 + 管理员题库编辑 ====================
+    // 题目与选中的题目属于公开比赛内容；本版不在公开状态中保存答案密钥。
+    function renderStageQuestionBoard(stageId, st) {
+      const questions = Array.isArray(st.questions) ? st.questions : [];
+      const activeQuestion = questions.find(q => q.id === st.activeQuestionId) || null;
+      const optionsHtml = activeQuestion && activeQuestion.options.length
+        ? `<div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">${activeQuestion.options.map((option, index) => `
+            <div class="rounded-xl bg-slate-950/75 border border-cyan-500/20 px-3.5 py-3 flex items-start gap-2.5">
+              <span class="w-7 h-7 shrink-0 rounded-lg bg-cyan-500/15 text-cyan-200 border border-cyan-500/25 flex items-center justify-center text-xs font-black">${String.fromCharCode(65 + index)}</span>
+              <span class="text-sm text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeAnnouncementHtml(option)}</span>
+            </div>`).join('')}</div>`
+        : '';
+
+      const questionListHtml = questions.length
+        ? questions.map((question, index) => {
+            const isActive = question.id === st.activeQuestionId;
+            const preview = question.prompt.length > 150 ? `${question.prompt.slice(0, 150)}…` : question.prompt;
+            return `
+              <article class="rounded-xl border ${isActive ? 'border-emerald-500/50 bg-emerald-950/20' : 'border-slate-700 bg-slate-950/65'} p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-[11px] font-black text-slate-500">题目 ${index + 1}</span>
+                    ${isActive ? '<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">正在显示</span>' : ''}
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button ${isActive ? 'disabled' : `onclick="setActiveStageQuestion('${stageId}', '${escapeAnnouncementHtml(question.id)}')"`} class="px-2.5 py-1.5 rounded-lg text-[11px] font-black ${isActive ? 'bg-emerald-500/10 text-emerald-300 opacity-70 cursor-default' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">${isActive ? '当前题目' : '显示这道题'}</button>
+                    <button onclick="editStageQuestion('${stageId}', '${escapeAnnouncementHtml(question.id)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-[11px] font-black">编辑</button>
+                    <button onclick="deleteStageQuestion('${stageId}', '${escapeAnnouncementHtml(question.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-700 text-rose-200 text-[11px] font-black">删除</button>
+                  </div>
+                </div>
+                <p class="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">${escapeAnnouncementHtml(preview)}</p>
+                ${question.options?.length ? `<p class="text-[11px] text-slate-500">${question.options.length} 个选项</p>` : '<p class="text-[11px] text-slate-500">开放式问题</p>'}
+              </article>`;
+          }).join('')
+        : '<p class="text-xs text-slate-500 bg-slate-950/50 rounded-xl p-3">题库还是空的。添加第一道题后，就可以选择将它显示给观察者。</p>';
+
+      return `
+        <section data-content-ignore class="space-y-3" aria-live="polite">
+          <div class="rounded-2xl border-2 ${activeQuestion ? 'border-cyan-500/50 bg-gradient-to-br from-cyan-950/55 to-slate-950' : 'border-slate-700 bg-slate-950/70'} p-4 sm:p-5 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2 text-cyan-300">
+                <i class="fa-solid fa-circle-question"></i>
+                <span class="text-xs font-black uppercase tracking-wider">本关当前题目</span>
+              </div>
+              ${activeQuestion ? '<span class="text-[10px] font-black px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">请作答</span>' : '<span class="text-[10px] font-bold text-slate-500">等待管理员发布</span>'}
+            </div>
+            ${activeQuestion ? `
+              <div class="text-base sm:text-lg font-black text-white leading-relaxed whitespace-pre-wrap">${escapeAnnouncementHtml(activeQuestion.prompt)}</div>
+              ${optionsHtml}
+            ` : '<div class="text-sm text-slate-400 py-2">目前没有正在显示的题目，请留意主持人发布。</div>'}
+          </div>
+
+          <div class="admin-only rounded-2xl border border-violet-500/35 bg-violet-950/20 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-violet-200">
+                <i class="fa-solid fa-list-check"></i>
+                <span class="text-xs font-black uppercase tracking-wider">管理员题库管理</span>
+              </div>
+              <span class="text-[10px] text-violet-300/70">仅管理员和超级管理员可编辑</span>
+            </div>
+            <div class="space-y-2">
+              <label class="block text-xs font-bold text-slate-300" for="stageQuestionPrompt_${stageId}">题目内容</label>
+              <textarea id="stageQuestionPrompt_${stageId}" rows="3" maxlength="2500" placeholder="输入题目内容……" class="w-full bg-slate-950 border border-slate-700 focus:border-violet-400 rounded-xl px-3 py-2.5 text-sm text-white leading-relaxed focus:outline-none resize-y"></textarea>
+              <label class="block text-xs font-bold text-slate-300" for="stageQuestionOptions_${stageId}">选项（可选，每行一个选项；留空则为开放式问题）</label>
+              <textarea id="stageQuestionOptions_${stageId}" rows="3" maxlength="1920" placeholder="例如：\nA. 选项一\nB. 选项二\nC. 选项三\nD. 选项四" class="w-full bg-slate-950 border border-slate-700 focus:border-violet-400 rounded-xl px-3 py-2.5 text-sm text-white leading-relaxed focus:outline-none resize-y"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] text-slate-500">每关最多 60 道题、每题最多 8 个选项；题目会公开显示给所有观察者。</span>
+                <div class="flex gap-2">
+                  <button onclick="cancelEditStageQuestion('${stageId}')" class="hidden px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-black" id="stageQuestionCancelBtn_${stageId}">取消编辑</button>
+                  <button onclick="saveStageQuestion('${stageId}')" id="stageQuestionSaveBtn_${stageId}" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-black"><i class="fa-solid fa-plus mr-1"></i>添加到题库</button>
+                </div>
+              </div>
+            </div>
+            <div class="border-t border-violet-500/20 pt-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black text-slate-200">题库列表（${questions.length} 道）</span>
+                ${activeQuestion ? `<button onclick="clearActiveStageQuestion('${stageId}')" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-800 border border-rose-500/30 text-rose-200 text-[11px] font-black">停止显示当前题目</button>` : ''}
+              </div>
+              <div class="space-y-2 max-h-[34rem] overflow-y-auto pr-1">${questionListHtml}</div>
+            </div>
+          </div>
+        </section>`;
+    }
+
     // ==================== 渲染四大关卡独立子页面 ====================
     function renderStageDetail(stageId) {
       const cfg = STAGE_CONFIGS.find(c => c.id === stageId);
@@ -2494,6 +2687,8 @@
             <textarea onchange="updateStageRules('${stageId}', this.value)" rows="2"
               class="admin-only w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none">${st.rules || cfg.defaultRules}</textarea>
           </div>
+
+          ${['stage1', 'stage2'].includes(stageId) ? renderStageQuestionBoard(stageId, st) : ''}
 
           <!-- 管理员内部关卡提示：仅管理员与超级管理员界面显示 -->
           <div data-content-ignore class="admin-only bg-violet-950/25 border border-violet-500/30 rounded-2xl p-4 space-y-2">
