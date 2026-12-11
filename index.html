@@ -736,9 +736,9 @@
       },
       finalRoundCount: 3,
       finalRounds: [
-        { title: '第 1 局', winner: null, note: '' },
-        { title: '第 2 局', winner: null, note: '' },
-        { title: '第 3 局', winner: null, note: '' }
+        { title: '第一局 · 先锋对决', winner: null, note: '' },
+        { title: '第二局 · 军需战术战', winner: null, note: '' },
+        { title: '第三局 · 终极全员战', winner: null, note: '' }
       ],
       shop: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
       logs: [],
@@ -790,7 +790,9 @@
           .map((q, index) => ({
             id: String(q.id || `q_${stageId}_${index}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100),
             prompt: String(q.prompt || '').slice(0, 2500),
-            options: Array.isArray(q.options) ? q.options.slice(0, 8).map(option => String(option).slice(0, 240)) : []
+            options: Array.isArray(q.options) ? q.options.slice(0, 8).map(option => String(option).slice(0, 240)) : [],
+            correctAnswer: String(q.correctAnswer || '').slice(0, 500),
+            explanation: String(q.explanation || '').slice(0, 1200)
           }))
           .filter(q => q.prompt.trim());
         const requestedActiveId = incoming.activeQuestionId !== undefined
@@ -805,9 +807,9 @@
       const finalRoundCount = Math.max(1, Math.min(15, Number.isFinite(rawRoundCount) ? Math.floor(rawRoundCount) : 3));
       const finalRounds = Array.from({ length: finalRoundCount }, (_, index) => {
         const oldRound = incomingRounds[index] || state.finalRounds?.[index] || {};
-        const defaultTitles = Array.from({ length: 15 }, (_, index) => `第 ${index + 1} 局`);
+        const defaultTitles = ['第一局 · 先锋对决', '第二局 · 军需战术战', '第三局 · 终极全员战'];
         return {
-          title: `第 ${index + 1} 局`,
+          title: String(oldRound.title || defaultTitles[index] || `第 ${index + 1} 局 · 对决`).slice(0, 100),
           winner: ['red', 'blue', 'draw'].includes(oldRound.winner) ? oldRound.winner : null,
           note: String(oldRound.note || '').slice(0, 500)
         };
@@ -1929,9 +1931,13 @@
       if (!isAdmin || !['stage1', 'stage2', 'stage3', 'stage4'].includes(stageId) || !state.stages[stageId]) return;
       const promptInput = document.getElementById(`stageQuestionPrompt_${stageId}`);
       const optionsInput = document.getElementById(`stageQuestionOptions_${stageId}`);
+      const answerInput = document.getElementById(`stageQuestionAnswer_${stageId}`);
+      const explanationInput = document.getElementById(`stageQuestionExplanation_${stageId}`);
       const prompt = String(promptInput?.value || '').trim();
       if (!prompt) { showToast('请先填写题目内容。', 'error'); promptInput?.focus(); return; }
       const options = String(optionsInput?.value || '').split(/\r?\n/).map(value => value.trim()).filter(Boolean).slice(0, 8);
+      const correctAnswer = String(answerInput?.value || '').trim().slice(0, 500);
+      const explanation = String(explanationInput?.value || '').trim().slice(0, 1200);
       const stage = state.stages[stageId];
       if (!Array.isArray(stage.questions)) stage.questions = [];
       const editingId = stageQuestionEditing[stageId];
@@ -1940,12 +1946,16 @@
         if (!target) { stageQuestionEditing[stageId] = null; showToast('要编辑的题目已不存在，请重试。', 'error'); renderStageDetail(stageId); return; }
         target.prompt = prompt.slice(0, 2500);
         target.options = options.map(value => value.slice(0, 240));
+        target.correctAnswer = correctAnswer;
+        target.explanation = explanation;
       } else {
         if (stage.questions.length >= 60) { showToast('每关最多保存 60 道题目。', 'error'); return; }
         stage.questions.push({
           id: `q_${stageId}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
           prompt: prompt.slice(0, 2500),
-          options: options.map(value => value.slice(0, 240))
+          options: options.map(value => value.slice(0, 240)),
+          correctAnswer,
+          explanation
         });
       }
       stageQuestionEditing[stageId] = null;
@@ -1962,9 +1972,13 @@
       stageQuestionEditing[stageId] = questionId;
       const promptInput = document.getElementById(`stageQuestionPrompt_${stageId}`);
       const optionsInput = document.getElementById(`stageQuestionOptions_${stageId}`);
+      const answerInput = document.getElementById(`stageQuestionAnswer_${stageId}`);
+      const explanationInput = document.getElementById(`stageQuestionExplanation_${stageId}`);
       if (!promptInput || !optionsInput) return;
       promptInput.value = question.prompt;
       optionsInput.value = (question.options || []).join('\n');
+      if (answerInput) answerInput.value = question.correctAnswer || '';
+      if (explanationInput) explanationInput.value = question.explanation || '';
       const saveBtn = document.getElementById(`stageQuestionSaveBtn_${stageId}`);
       const cancelBtn = document.getElementById(`stageQuestionCancelBtn_${stageId}`);
       if (saveBtn) saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1"></i>保存修改';
@@ -2175,8 +2189,8 @@
       if (!round || !['red', 'blue', 'draw'].includes(result)) return;
       round.winner = round.winner === result ? null : result;
       const label = result === 'red' ? `${state.teams.red.name} 获胜` : result === 'blue' ? `${state.teams.blue.name} 获胜` : '双方平局';
-      if (round.winner) addLog(`🏆 抽毛巾大决战【第 ${idx + 1} 局】结果：${label}！`, '大决战', result === 'draw' ? 'neutral' : result);
-      else addLog(`取消了【第 ${idx + 1} 局】的结果判定`, '大决战', 'neutral');
+      if (round.winner) addLog(`🏆 抽毛巾大决战【${round.title}】结果：${label}！`, '大决战', result === 'draw' ? 'neutral' : result);
+      else addLog(`取消了【${round.title}】的结果判定`, '大决战', 'neutral');
       saveState();
       renderTopHeader();
       renderFinal();
@@ -2200,7 +2214,7 @@
         state.finalRounds = state.finalRounds.slice(0, count);
       } else if (count > oldCount) {
         for (let i = oldCount; i < count; i++) {
-          state.finalRounds.push({ title: `第 ${i + 1} 局`, winner: null, note: '' });
+          state.finalRounds.push({ title: `第 ${i + 1} 局 · 对决`, winner: null, note: '' });
         }
       }
       state.finalRoundCount = count;
@@ -2295,9 +2309,9 @@
         }),
         '',
         `--- 最终大决战（${state.finalRounds.length} 局）：红队 ${winsRed} : ${winsBlue} 蓝队；平局 ${state.finalRounds.filter(r => r.winner === 'draw').length} 局 ---`,
-        ...state.finalRounds.map((r, index) => {
+        ...state.finalRounds.map(r => {
           const wName = r.winner === 'red' ? state.teams.red.name : (r.winner === 'blue' ? state.teams.blue.name : (r.winner === 'draw' ? '平局' : '未定'));
-          return `第 ${index + 1} 局：胜者【${wName}】 | 战报：${r.note || '无'}`;
+          return `${r.title}：胜者【${wName}】 | 战报：${r.note || '无'}`;
         }),
         '',
         '--- 军需道具持有情况 ---',
@@ -2342,9 +2356,9 @@
         },
         finalRoundCount: 3,
         finalRounds: [
-          { title: '第 1 局', winner: null, note: '' },
-          { title: '第 2 局', winner: null, note: '' },
-          { title: '第 3 局', winner: null, note: '' }
+          { title: '第一局 · 先锋对决', winner: null, note: '' },
+          { title: '第二局 · 军需战术战', winner: null, note: '' },
+          { title: '第三局 · 终极全员战', winner: null, note: '' }
         ],
         shop: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
         logs: [],
@@ -2722,6 +2736,12 @@
             ${activeQuestion ? `
               <div class="text-base sm:text-lg font-black text-white leading-relaxed whitespace-pre-wrap">${escapeAnnouncementHtml(activeQuestion.prompt)}</div>
               ${optionsHtml}
+              ${['stage1', 'stage2'].includes(stageId) ? `
+                <div class="admin-only mt-4 rounded-xl border border-emerald-500/40 bg-emerald-950/35 p-3 sm:p-4 space-y-2">
+                  <div class="flex items-center gap-2 text-emerald-300 text-xs font-black"><i class="fa-solid fa-eye"></i>管理员答案提示（仅管理员界面显示）</div>
+                  ${activeQuestion.correctAnswer ? `<div class="text-sm text-white font-bold whitespace-pre-wrap">正确答案：${escapeAnnouncementHtml(activeQuestion.correctAnswer)}</div>` : '<div class="text-xs text-amber-200">尚未填写正确答案。请在下方题库管理中编辑本题。</div>'}
+                  ${activeQuestion.explanation ? `<div class="text-xs text-emerald-100/85 leading-relaxed whitespace-pre-wrap">解析：${escapeAnnouncementHtml(activeQuestion.explanation)}</div>` : ''}
+                </div>` : ''}
             ` : '<div class="text-sm text-slate-400 py-2">目前没有正在显示的题目，请留意主持人发布。</div>'}
           </div>
 
@@ -2738,8 +2758,14 @@
               <textarea id="stageQuestionPrompt_${stageId}" rows="3" maxlength="2500" placeholder="输入题目内容……" class="w-full bg-slate-950 border border-slate-700 focus:border-violet-400 rounded-xl px-3 py-2.5 text-sm text-white leading-relaxed focus:outline-none resize-y"></textarea>
               <label class="block text-xs font-bold text-slate-300" for="stageQuestionOptions_${stageId}">选项（可选，每行一个选项；留空则为开放式问题）</label>
               <textarea id="stageQuestionOptions_${stageId}" rows="3" maxlength="1920" placeholder="例如：\nA. 选项一\nB. 选项二\nC. 选项三\nD. 选项四" class="w-full bg-slate-950 border border-slate-700 focus:border-violet-400 rounded-xl px-3 py-2.5 text-sm text-white leading-relaxed focus:outline-none resize-y"></textarea>
+              ${['stage1', 'stage2'].includes(stageId) ? `
+                <label class="block text-xs font-bold text-emerald-300" for="stageQuestionAnswer_${stageId}">正确答案（仅管理员查看）</label>
+                <input id="stageQuestionAnswer_${stageId}" type="text" maxlength="500" placeholder="例如：B. 罗得" class="w-full bg-slate-950 border border-emerald-700/50 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-sm text-emerald-100 focus:outline-none">
+                <label class="block text-xs font-bold text-emerald-300" for="stageQuestionExplanation_${stageId}">答案解析（仅管理员查看，可选）</label>
+                <textarea id="stageQuestionExplanation_${stageId}" rows="2" maxlength="1200" placeholder="填写经文依据或简短解释，方便主持人核对……" class="w-full bg-slate-950 border border-emerald-700/50 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-sm text-emerald-100 focus:outline-none resize-y"></textarea>
+              ` : ''}
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-[10px] text-slate-500">每关最多 60 道题、每题最多 8 个选项；题目会公开显示给所有观察者。</span>
+                <span class="text-[10px] text-slate-500">每关最多 60 道题、每题最多 8 个选项；题目和选项公开显示，第一、二关答案与解析仅在管理员界面显示。</span>
                 <div class="flex gap-2">
                   <button onclick="cancelEditStageQuestion('${stageId}')" class="hidden px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-black" id="stageQuestionCancelBtn_${stageId}">取消编辑</button>
                   <button onclick="saveStageQuestion('${stageId}')" id="stageQuestionSaveBtn_${stageId}" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-black"><i class="fa-solid fa-plus mr-1"></i>添加到题库</button>
@@ -2947,7 +2973,7 @@
     // ==================== 渲染最终大决战子页面 ====================
     function renderFinal() {
       if (!Array.isArray(state.finalRounds)) state.finalRounds = [];
-      if (!state.finalRounds.length) state.finalRounds = [{ title: '第 1 局', winner: null, note: '' }];
+      if (!state.finalRounds.length) state.finalRounds = [{ title: '第一局 · 先锋对决', winner: null, note: '' }];
       state.finalRoundCount = state.finalRounds.length;
 
       const rounds = state.finalRounds;
@@ -3018,10 +3044,10 @@
           <div class="bg-slate-900 border-2 ${cardBorder} rounded-2xl p-4 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="font-black text-base text-white" data-content-ignore>第 ${idx + 1} 局</span>
+                <span class="font-black text-base text-white" data-content-ignore>${round.title}</span>
                 <span class="text-xs font-black px-2.5 py-1 rounded-full ${statusClass}">${statusText}</span>
               </div>
-              <div class="text-xs text-slate-500 mb-3">共 ${total} 局</div>
+              <div class="text-xs text-slate-500 mb-3">第 ${idx + 1} / ${total} 局</div>
               <div class="admin-only grid grid-cols-3 gap-2 my-3">
                 <button onclick="setFinalRoundWinner(${idx}, 'red')" class="py-2 rounded-xl font-black text-xs transition border ${wRed ? 'bg-rose-600 border-rose-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-400 hover:border-rose-400'}">判红队胜</button>
                 <button onclick="setFinalRoundWinner(${idx}, 'blue')" class="py-2 rounded-xl font-black text-xs transition border ${wBlue ? 'bg-sky-600 border-sky-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-400 hover:border-sky-400'}">判蓝队胜</button>
