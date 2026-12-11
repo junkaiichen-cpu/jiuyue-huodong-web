@@ -736,9 +736,9 @@
       },
       finalRoundCount: 3,
       finalRounds: [
-        { title: '第1局 · 对决', winner: null, note: '' },
-        { title: '第2局 · 对决', winner: null, note: '' },
-        { title: '第3局 · 对决', winner: null, note: '' }
+        { title: '第 1 局', winner: null, note: '' },
+        { title: '第 2 局', winner: null, note: '' },
+        { title: '第 3 局', winner: null, note: '' }
       ],
       shop: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
       logs: [],
@@ -805,9 +805,9 @@
       const finalRoundCount = Math.max(1, Math.min(15, Number.isFinite(rawRoundCount) ? Math.floor(rawRoundCount) : 3));
       const finalRounds = Array.from({ length: finalRoundCount }, (_, index) => {
         const oldRound = incomingRounds[index] || state.finalRounds?.[index] || {};
-        const defaultTitles = ['第一局 · 先锋对决', '第二局 · 军需战术战', '第三局 · 终极全员战'];
+        const defaultTitles = Array.from({ length: 15 }, (_, index) => `第 ${index + 1} 局`);
         return {
-          title: String(oldRound.title || defaultTitles[index] || `第 ${index + 1} 局 · 对决`).slice(0, 100),
+          title: `第 ${index + 1} 局`,
           winner: ['red', 'blue', 'draw'].includes(oldRound.winner) ? oldRound.winner : null,
           note: String(oldRound.note || '').slice(0, 500)
         };
@@ -2175,8 +2175,8 @@
       if (!round || !['red', 'blue', 'draw'].includes(result)) return;
       round.winner = round.winner === result ? null : result;
       const label = result === 'red' ? `${state.teams.red.name} 获胜` : result === 'blue' ? `${state.teams.blue.name} 获胜` : '双方平局';
-      if (round.winner) addLog(`🏆 抽毛巾大决战【${round.title}】结果：${label}！`, '大决战', result === 'draw' ? 'neutral' : result);
-      else addLog(`取消了【${round.title}】的结果判定`, '大决战', 'neutral');
+      if (round.winner) addLog(`🏆 抽毛巾大决战【第 ${idx + 1} 局】结果：${label}！`, '大决战', result === 'draw' ? 'neutral' : result);
+      else addLog(`取消了【第 ${idx + 1} 局】的结果判定`, '大决战', 'neutral');
       saveState();
       renderTopHeader();
       renderFinal();
@@ -2200,7 +2200,7 @@
         state.finalRounds = state.finalRounds.slice(0, count);
       } else if (count > oldCount) {
         for (let i = oldCount; i < count; i++) {
-          state.finalRounds.push({ title: `第 ${i + 1} 局 · 对决`, winner: null, note: '' });
+          state.finalRounds.push({ title: `第 ${i + 1} 局`, winner: null, note: '' });
         }
       }
       state.finalRoundCount = count;
@@ -2295,9 +2295,9 @@
         }),
         '',
         `--- 最终大决战（${state.finalRounds.length} 局）：红队 ${winsRed} : ${winsBlue} 蓝队；平局 ${state.finalRounds.filter(r => r.winner === 'draw').length} 局 ---`,
-        ...state.finalRounds.map(r => {
+        ...state.finalRounds.map((r, index) => {
           const wName = r.winner === 'red' ? state.teams.red.name : (r.winner === 'blue' ? state.teams.blue.name : (r.winner === 'draw' ? '平局' : '未定'));
-          return `${r.title}：胜者【${wName}】 | 战报：${r.note || '无'}`;
+          return `第 ${index + 1} 局：胜者【${wName}】 | 战报：${r.note || '无'}`;
         }),
         '',
         '--- 军需道具持有情况 ---',
@@ -2342,9 +2342,9 @@
         },
         finalRoundCount: 3,
         finalRounds: [
-          { title: '第一局 · 先锋对决', winner: null, note: '' },
-          { title: '第二局 · 军需战术战', winner: null, note: '' },
-          { title: '第三局 · 终极全员战', winner: null, note: '' }
+          { title: '第 1 局', winner: null, note: '' },
+          { title: '第 2 局', winner: null, note: '' },
+          { title: '第 3 局', winner: null, note: '' }
         ],
         shop: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
         logs: [],
@@ -2947,7 +2947,7 @@
     // ==================== 渲染最终大决战子页面 ====================
     function renderFinal() {
       if (!Array.isArray(state.finalRounds)) state.finalRounds = [];
-      if (!state.finalRounds.length) state.finalRounds = [{ title: '第一局 · 先锋对决', winner: null, note: '' }];
+      if (!state.finalRounds.length) state.finalRounds = [{ title: '第 1 局', winner: null, note: '' }];
       state.finalRoundCount = state.finalRounds.length;
 
       const rounds = state.finalRounds;
@@ -3018,10 +3018,10 @@
           <div class="bg-slate-900 border-2 ${cardBorder} rounded-2xl p-4 flex flex-col justify-between gap-3">
             <div>
               <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="font-black text-base text-white" data-content-ignore>${round.title}</span>
+                <span class="font-black text-base text-white" data-content-ignore>第 ${idx + 1} 局</span>
                 <span class="text-xs font-black px-2.5 py-1 rounded-full ${statusClass}">${statusText}</span>
               </div>
-              <div class="text-xs text-slate-500 mb-3">第 ${idx + 1} / ${total} 局</div>
+              <div class="text-xs text-slate-500 mb-3">共 ${total} 局</div>
               <div class="admin-only grid grid-cols-3 gap-2 my-3">
                 <button onclick="setFinalRoundWinner(${idx}, 'red')" class="py-2 rounded-xl font-black text-xs transition border ${wRed ? 'bg-rose-600 border-rose-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-400 hover:border-rose-400'}">判红队胜</button>
                 <button onclick="setFinalRoundWinner(${idx}, 'blue')" class="py-2 rounded-xl font-black text-xs transition border ${wBlue ? 'bg-sky-600 border-sky-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-400 hover:border-sky-400'}">判蓝队胜</button>
