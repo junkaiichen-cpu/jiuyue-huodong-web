@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>大班毕业战！！</title>
+  <title>26大班毕业之战</title>
   <!-- 引入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- 引入 Google Fonts: Inter 与 Noto Sans SC -->
@@ -65,6 +65,11 @@
     .timer-urgent {
       animation: urgentPulse 1s infinite;
     }
+    @keyframes announcementGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.12); }
+      50% { box-shadow: 0 0 22px 2px rgba(245, 158, 11, 0.2); }
+    }
+    .announcement-live { animation: announcementGlow 2.8s ease-in-out infinite; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
@@ -79,7 +84,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 id="siteTitle" data-content-key="site_title" class="text-base sm:text-xl font-black tracking-tight text-white">旧约概论总复习 · 决战指挥台</h1>
+            <h1 id="siteTitle" data-content-key="site_title" class="text-base sm:text-xl font-black tracking-tight text-white">活动指挥台</h1>
             <span id="roleBadge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
               <i class="fa-solid fa-eye text-sky-400"></i> 查看者模式
             </span>
@@ -139,6 +144,9 @@
       </div>
     </div>
   </header>
+
+  <!-- 全站实时公告横幅：有有效公告时所有访客均可见 -->
+  <section id="announcementLiveBanner" class="hidden max-w-7xl w-full mx-auto px-4 pt-4" aria-live="polite"></section>
 
   <!-- ==================== 主内容展示区 ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
@@ -355,8 +363,8 @@
               <i class="fa-solid fa-trophy"></i>
             </div>
             <div>
-              <h2 class="text-xl sm:text-2xl font-black text-white">最终大决战</h2>
-              <p class="text-xs sm:text-sm text-slate-400">安全第一！！！严禁拉扯衣物或推搡</p>
+              <h2 class="text-xl sm:text-2xl font-black text-white">最终大决战 · 抽毛巾三局两胜</h2>
+              <p class="text-xs sm:text-sm text-slate-400">安全第一：仅限扯取腰间/背后毛巾，严禁拉扯衣物或推搡</p>
             </div>
           </div>
           <div id="finalChampionBanner" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm font-black text-slate-300">
@@ -386,6 +394,9 @@
         </div>
       </section>
     </div>
+
+    <!-- ==================== 子页面 7：现场公告（所有人可见，管理员可发布） ==================== -->
+    <div id="tab-announcements" class="tab-panel hidden space-y-6"></div>
 
     <!-- ==================== 底部常驻：现场实时流水账单 ==================== -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
@@ -717,7 +728,8 @@
         { title: '决胜局 · 终极全员战', winner: null, note: '' }
       ],
       shop: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
-      logs: []
+      logs: [],
+      announcements: []
     };
 
     // ==================== 数据计算核心 ====================
@@ -744,7 +756,8 @@
         ...clean,
         timer: { ...state.timer, ...(clean.timer || {}), running: keepTimerRunning ? Boolean(clean.timer?.running) : false },
         teams: { ...state.teams, ...(clean.teams || {}) },
-        stages: { ...state.stages, ...(clean.stages || {}) }
+        stages: { ...state.stages, ...(clean.stages || {}) },
+        announcements: Array.isArray(clean.announcements) ? clean.announcements.slice(0, 40) : (state.announcements || [])
       };
     }
 
@@ -936,7 +949,9 @@
         ? document.getElementById('tab-overview')
         : activeTab === 'final'
           ? document.getElementById('tab-final')
-          : document.getElementById('tab-stage');
+          : activeTab === 'announcements'
+            ? document.getElementById('tab-announcements')
+            : document.getElementById('tab-stage');
       if (pageRoot) registerPageTextNodes(pageRoot);
       registerPageTextNodes(document.getElementById('navTabs'));
       registerPageTextNodes(document.getElementById('logContainer'));
@@ -950,15 +965,17 @@
     function collectAllPageText() {
       const previousTab = activeTab;
       // 强制渲染所有主页面，目录会跨页面累计，不再只保留最后一个页面的文案。
-      ['overview', 'stage1', 'stage2', 'stage3', 'stage4', 'final'].forEach((tab) => {
+      ['overview', 'stage1', 'stage2', 'stage3', 'stage4', 'final', 'announcements'].forEach((tab) => {
         activeTab = tab;
         if (tab === 'overview') { renderOverview(); registerPageTextNodes(document.getElementById('tab-overview')); }
         else if (tab.startsWith('stage')) { renderStageDetail(tab); registerPageTextNodes(document.getElementById('tab-stage')); }
+        else if (tab === 'announcements') { renderAnnouncementsPage(); registerPageTextNodes(document.getElementById('tab-announcements')); }
         else { renderFinal(); registerPageTextNodes(document.getElementById('tab-final')); }
       });
       activeTab = previousTab;
       renderAll();
-      registerPageTextNodes(document.getElementById(previousTab === 'overview' ? 'tab-overview' : previousTab === 'final' ? 'tab-final' : 'tab-stage'));
+      const previousRoot = previousTab === 'overview' ? 'tab-overview' : previousTab === 'final' ? 'tab-final' : previousTab === 'announcements' ? 'tab-announcements' : 'tab-stage';
+      registerPageTextNodes(document.getElementById(previousRoot));
 
       const catalog = { ...pageTextCatalog };
       // 使用不可变默认值，避免已保存的覆盖文字被误当作默认值重新写入。
@@ -1407,6 +1424,287 @@
       showToast('已清空日志记录', 'info');
     }
 
+    // ==================== 现场公告：管理员发布，所有访客实时接收 ====================
+    function escapeAnnouncementHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
+    function getAnnouncementStyle(kind) {
+      const styles = {
+        urgent: {
+          label: '紧急警告', icon: 'fa-triangle-exclamation',
+          card: 'border-rose-500/60 bg-gradient-to-br from-rose-950/90 to-slate-950',
+          iconBox: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+          labelClass: 'bg-rose-500/20 text-rose-200 border-rose-500/40',
+          banner: 'border-rose-500/70 bg-gradient-to-r from-rose-950 to-red-950',
+          bannerText: 'text-rose-100'
+        },
+        info: {
+          label: '现场通知', icon: 'fa-bullhorn',
+          card: 'border-sky-500/50 bg-gradient-to-br from-sky-950/70 to-slate-950',
+          iconBox: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+          labelClass: 'bg-sky-500/20 text-sky-200 border-sky-500/40',
+          banner: 'border-sky-500/60 bg-gradient-to-r from-sky-950 to-slate-950',
+          bannerText: 'text-sky-100'
+        },
+        success: {
+          label: '结果公布', icon: 'fa-circle-check',
+          card: 'border-emerald-500/50 bg-gradient-to-br from-emerald-950/70 to-slate-950',
+          iconBox: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+          labelClass: 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40',
+          banner: 'border-emerald-500/60 bg-gradient-to-r from-emerald-950 to-slate-950',
+          bannerText: 'text-emerald-100'
+        },
+        celebration: {
+          label: '庆祝喜讯', icon: 'fa-trophy',
+          card: 'border-amber-400/60 bg-gradient-to-br from-amber-950/70 to-slate-950',
+          iconBox: 'bg-amber-400/20 text-amber-200 border-amber-400/40',
+          labelClass: 'bg-amber-400/20 text-amber-100 border-amber-400/40',
+          banner: 'border-amber-400/70 bg-gradient-to-r from-amber-950 to-orange-950',
+          bannerText: 'text-amber-50'
+        }
+      };
+      return styles[kind] || styles.info;
+    }
+
+    function sortedAnnouncements() {
+      if (!Array.isArray(state.announcements)) state.announcements = [];
+      return [...state.announcements].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    }
+
+    function announcementTime(value) {
+      const date = value ? new Date(value) : null;
+      return date && !Number.isNaN(date.getTime()) ? date.toLocaleString('zh-CN', { hour12: false }) : '时间未知';
+    }
+
+    function renderAnnouncementBanner() {
+      const banner = document.getElementById('announcementLiveBanner');
+      if (!banner) return;
+      const current = sortedAnnouncements().find(item => item.active !== false);
+      if (!current) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+      const style = getAnnouncementStyle(current.kind);
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <button type="button" onclick="switchTab('announcements')" class="announcement-live w-full text-left border-2 ${style.banner} rounded-2xl px-4 py-3 sm:px-5 sm:py-4 flex items-center gap-3 shadow-xl transition hover:brightness-110">
+          <span class="w-10 h-10 shrink-0 rounded-xl border ${style.iconBox} flex items-center justify-center text-lg"><i class="fa-solid ${style.icon}"></i></span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-[10px] sm:text-xs uppercase tracking-widest font-black ${style.bannerText} opacity-75">全体现场公告 · 点击查看详情</span>
+            <span data-content-ignore class="block text-base sm:text-lg font-black ${style.bannerText} break-words">${escapeAnnouncementHtml(current.title)}</span>
+            <span data-content-ignore class="block text-xs sm:text-sm ${style.bannerText} opacity-85 line-clamp-2">${escapeAnnouncementHtml(current.body || '')}</span>
+          </span>
+          <span class="shrink-0 text-xs font-black ${style.bannerText}"><i class="fa-solid fa-chevron-right"></i></span>
+        </button>`;
+    }
+
+    function renderAnnouncementsPage() {
+      const root = document.getElementById('tab-announcements');
+      if (!root) return;
+      const all = sortedAnnouncements();
+      const active = all.filter(item => item.active !== false);
+      const archived = all.filter(item => item.active === false);
+      const activeHtml = active.length ? active.map(item => {
+        const style = getAnnouncementStyle(item.kind);
+        const id = escapeAnnouncementHtml(item.id);
+        return `
+          <article class="border-2 ${style.card} rounded-2xl p-4 sm:p-5 shadow-xl space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-9 h-9 rounded-xl border ${style.iconBox} flex items-center justify-center"><i class="fa-solid ${style.icon}"></i></span>
+                <span class="px-2.5 py-1 rounded-full border ${style.labelClass} text-[10px] font-black">${style.label}</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-[10px] font-black">正在显示</span>
+              </div>
+              <span data-content-ignore class="text-[10px] sm:text-xs text-slate-400">${escapeAnnouncementHtml(announcementTime(item.createdAt))} · ${escapeAnnouncementHtml(item.createdBy || '管理员')}</span>
+            </div>
+            <h3 data-content-ignore class="text-xl sm:text-2xl font-black text-white leading-tight break-words">${escapeAnnouncementHtml(item.title)}</h3>
+            ${item.body ? `<p data-content-ignore class="text-sm sm:text-base text-slate-200 leading-relaxed whitespace-pre-wrap break-words">${escapeAnnouncementHtml(item.body)}</p>` : ''}
+            <div class="admin-only flex justify-end gap-2 pt-2 border-t border-white/10">
+              <button onclick="withdrawAnnouncement('${id}')" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold"><i class="fa-solid fa-eye-slash mr-1"></i>撤下公告</button>
+              <button onclick="deleteAnnouncement('${id}')" class="px-3 py-2 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold"><i class="fa-solid fa-trash mr-1"></i>删除</button>
+            </div>
+          </article>`;
+      }).join('') : `
+        <div class="bg-slate-900/70 border border-dashed border-slate-700 rounded-2xl p-8 text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800 flex items-center justify-center text-slate-500 text-2xl mb-3"><i class="fa-regular fa-bell-slash"></i></div>
+          <p class="font-black text-slate-300">目前没有正在发布的公告</p>
+          <p class="text-xs text-slate-500 mt-1">主持人发布新通知后，会在这里和全站顶部同步显示。</p>
+        </div>`;
+
+      const historyHtml = archived.length ? archived.map(item => `
+        <article class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400">已撤下</span>
+              <span data-content-ignore class="text-[10px] text-slate-500">${escapeAnnouncementHtml(announcementTime(item.createdAt))}</span>
+            </div>
+            <h4 data-content-ignore class="text-sm font-black text-slate-200 break-words">${escapeAnnouncementHtml(item.title)}</h4>
+            ${item.body ? `<p data-content-ignore class="text-xs text-slate-400 mt-1 whitespace-pre-wrap break-words">${escapeAnnouncementHtml(item.body)}</p>` : ''}
+          </div>
+          <div class="admin-only flex gap-2 shrink-0">
+            <button onclick="reactivateAnnouncement('${escapeAnnouncementHtml(item.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-950 border border-emerald-800 text-emerald-200 text-[11px] font-bold">重新发布</button>
+            <button onclick="deleteAnnouncement('${escapeAnnouncementHtml(item.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-950 border border-rose-800 text-rose-200 text-[11px] font-bold">删除</button>
+          </div>
+        </article>`).join('') : '<p class="text-xs text-slate-500">暂无历史公告。</p>';
+
+      root.innerHTML = `
+        <section class="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 border border-indigo-500/30 rounded-2xl p-5 sm:p-6 shadow-xl">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 text-xl"><i class="fa-solid fa-bullhorn"></i></div>
+            <div class="min-w-0 flex-1">
+              <h2 class="text-xl sm:text-2xl font-black text-white">现场公告 / 全体通知</h2>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">主持人与裁判发布的即时消息，所有打开网站的用户都会同步收到。</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-200 text-[11px] font-black"><i class="fa-solid fa-tower-broadcast mr-1"></i>实时同步</span>
+          </div>
+        </section>
+
+        <section class="admin-only bg-violet-950/25 border-2 border-violet-500/35 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center gap-2 pb-3 border-b border-violet-500/20">
+            <div class="w-9 h-9 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center"><i class="fa-solid fa-pen-to-square"></i></div>
+            <div><h3 class="font-black text-violet-100">发布新公告</h3><p class="text-[11px] text-violet-300/70">普通管理员和超级管理员均可发布、撤下公告。</p></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="fillAnnouncementTemplate('urgent')" class="px-3 py-2 rounded-lg bg-rose-950 border border-rose-700 text-rose-200 text-xs font-black">警告 / 暂停活动</button>
+            <button type="button" onclick="fillAnnouncementTemplate('info')" class="px-3 py-2 rounded-lg bg-sky-950 border border-sky-700 text-sky-200 text-xs font-black">所有人集合</button>
+            <button type="button" onclick="fillAnnouncementTemplate('celebration')" class="px-3 py-2 rounded-lg bg-amber-950 border border-amber-700 text-amber-100 text-xs font-black">恭喜 / 胜利公告</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="sm:col-span-2 block"><span class="block text-xs font-bold text-slate-300 mb-1.5">公告标题</span><input id="announcementTitleInput" type="text" maxlength="100" placeholder="例如：警告！暂停活动！" class="w-full bg-slate-950 border border-slate-700 focus:border-violet-400 rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none"></label>
+            <label class="block"><span class="block text-xs font-bold text-slate-300 mb-1.5">公告样式</span><select id="announcementKindInput" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white"><option value="urgent">紧急警告（红）</option><option value="info">现场通知（蓝）</option><option value="success">结果公布（绿）</option><option value="celebration">庆祝喜讯（金）</option></select></label>
+          </div>
+          <label class="block"><span class="block text-xs font-bold text-slate-300 mb-1.5">公告内容 / 具体安排（可留空）</span><textarea id="announcementBodyInput" maxlength="2000" rows="4" placeholder="写清楚集合地点、暂停原因、获胜队伍或下一步安排……" class="w-full bg-slate-950 border border-slate-700 focus:border-violet-400 rounded-xl px-3 py-3 text-sm text-white leading-relaxed focus:outline-none resize-y"></textarea></label>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="text-[10px] text-violet-200/60">发布后会显示在所有人的页面顶部，并同步到「现场公告」页面。</p>
+            <button id="publishAnnouncementButton" onclick="publishAnnouncement()" class="px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-black text-sm shadow-lg shadow-violet-900/30 disabled:opacity-50"><i class="fa-solid fa-paper-plane mr-1.5"></i>发布公告，全体实时可见</button>
+          </div>
+        </section>
+
+        <section class="space-y-3">
+          <div class="flex items-center justify-between gap-2"><h3 class="text-base font-black text-white"><i class="fa-solid fa-broadcast-tower text-amber-400 mr-2"></i>当前公告</h3><span data-content-ignore class="text-[10px] text-slate-500">${active.length} 条正在显示</span></div>
+          <div class="space-y-3">${activeHtml}</div>
+        </section>
+
+        <section class="bg-slate-950/60 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-black text-slate-300">公告历史</h3><p class="text-[10px] text-slate-500 mt-0.5">撤下的公告会保留在这里，可由管理员重新发布。</p></div><button onclick="clearAnnouncementHistory()" class="admin-only px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-300 text-[10px] font-bold">清空公告记录</button></div>
+          <div class="space-y-2">${historyHtml}</div>
+        </section>`;
+    }
+
+    function fillAnnouncementTemplate(kind) {
+      if (!isAdmin) return;
+      const presets = {
+        urgent: { title: '警告！暂停活动！', body: '请所有队伍立即停止当前活动，保持现场秩序，等待主持人与裁判进一步通知。', kind: 'urgent' },
+        info: { title: '所有人集合！', body: '请所有参与者立即到指定集合地点集合，请各队队长清点队员并听从现场安排。', kind: 'info' },
+        celebration: { title: '恭喜！！！蓝队获得胜利！', body: '恭喜蓝队赢得本次终极决战！感谢红队和蓝队所有队员的积极参与。', kind: 'celebration' }
+      };
+      const preset = presets[kind] || presets.info;
+      document.getElementById('announcementTitleInput').value = preset.title;
+      document.getElementById('announcementBodyInput').value = preset.body;
+      document.getElementById('announcementKindInput').value = preset.kind;
+      document.getElementById('announcementTitleInput').focus();
+    }
+
+    async function publishAnnouncement() {
+      if (!isAdmin || !adminSessionToken) { showToast('请先解锁管理员模式。', 'error'); return; }
+      const titleInput = document.getElementById('announcementTitleInput');
+      const bodyInput = document.getElementById('announcementBodyInput');
+      const kindInput = document.getElementById('announcementKindInput');
+      const title = titleInput.value.trim();
+      const body = bodyInput.value.trim();
+      const kind = kindInput.value;
+      if (!title) { showToast('请先填写公告标题。', 'error'); titleInput.focus(); return; }
+      const previous = Array.isArray(state.announcements) ? [...state.announcements] : [];
+      const announcement = {
+        id: `announcement_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        title, body, kind,
+        active: true,
+        createdAt: new Date().toISOString(),
+        createdBy: currentAdminRole === 'superadmin' ? '超级管理员' : '普通管理员'
+      };
+      state.announcements = [announcement, ...previous.map(item => ({ ...item, active: false }))].slice(0, 40);
+      renderAnnouncementBanner();
+      renderAnnouncementsPage();
+      const button = document.getElementById('publishAnnouncementButton');
+      if (button) { button.disabled = true; button.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>正在发布…'; }
+      const saved = await saveState();
+      if (saved) {
+        titleInput.value = '';
+        bodyInput.value = '';
+        showToast('公告已发布，所有在线用户将实时收到。', 'success');
+      } else {
+        try { await refreshCloudState(false); } catch (_) {}
+        renderAnnouncementBanner();
+        if (activeTab === 'announcements') renderAnnouncementsPage();
+        showToast('公告保存失败，请检查网络或重新登录后重试。', 'error');
+      }
+      if (button) { button.disabled = false; button.innerHTML = '<i class="fa-solid fa-paper-plane mr-1.5"></i>发布公告，全体实时可见'; }
+    }
+
+    async function updateAnnouncement(id, updater, successMessage) {
+      if (!isAdmin || !adminSessionToken) return;
+      const previous = [...(state.announcements || [])];
+      state.announcements = previous.map(item => item.id === id ? updater({ ...item }) : item);
+      renderAnnouncementBanner();
+      renderAnnouncementsPage();
+      const saved = await saveState();
+      if (saved) showToast(successMessage, 'success');
+      else {
+        try { await refreshCloudState(false); } catch (_) {}
+        renderAnnouncementBanner();
+        if (activeTab === 'announcements') renderAnnouncementsPage();
+        showToast('保存失败，已尝试重新读取云端公告。', 'error');
+      }
+    }
+
+    function withdrawAnnouncement(id) {
+      if (!isAdmin) return;
+      updateAnnouncement(id, item => ({ ...item, active: false }), '公告已撤下，横幅已对所有访客隐藏。');
+    }
+
+    function reactivateAnnouncement(id) {
+      if (!isAdmin) return;
+      updateAnnouncement(id, item => ({ ...item, active: true }), '公告已重新发布。');
+    }
+
+    async function deleteAnnouncement(id) {
+      if (!isAdmin || !adminSessionToken) return;
+      if (!window.confirm('确定永久删除这条公告吗？')) return;
+      const previous = [...(state.announcements || [])];
+      state.announcements = previous.filter(item => item.id !== id);
+      renderAnnouncementBanner();
+      renderAnnouncementsPage();
+      const saved = await saveState();
+      if (saved) showToast('公告已删除。', 'success');
+      else {
+        try { await refreshCloudState(false); } catch (_) {}
+        renderAnnouncementBanner();
+        if (activeTab === 'announcements') renderAnnouncementsPage();
+        showToast('删除失败，已尝试重新读取云端公告。', 'error');
+      }
+    }
+
+    async function clearAnnouncementHistory() {
+      if (!isAdmin || !adminSessionToken) return;
+      if (!window.confirm('确定清空全部公告记录，包括当前正在显示的公告吗？')) return;
+      const previous = [...(state.announcements || [])];
+      state.announcements = [];
+      renderAnnouncementBanner();
+      renderAnnouncementsPage();
+      const saved = await saveState();
+      if (saved) showToast('全部公告记录已清空。', 'success');
+      else {
+        try { await refreshCloudState(false); } catch (_) {}
+        renderAnnouncementBanner();
+        if (activeTab === 'announcements') renderAnnouncementsPage();
+        showToast('清空失败，已尝试重新读取云端公告。', 'error');
+      }
+    }
+
     // ==================== 多标签页切换 ====================
     function switchTab(tabId) {
       activeTab = tabId;
@@ -1414,6 +1712,7 @@
 
       document.getElementById('tab-overview').classList.toggle('hidden', tabId !== 'overview');
       document.getElementById('tab-final').classList.toggle('hidden', tabId !== 'final');
+      document.getElementById('tab-announcements').classList.toggle('hidden', tabId !== 'announcements');
 
       const stagePanel = document.getElementById('tab-stage');
       if (tabId.startsWith('stage')) {
@@ -1425,6 +1724,7 @@
 
       if (tabId === 'overview') renderOverview();
       if (tabId === 'final') renderFinal();
+      if (tabId === 'announcements') renderAnnouncementsPage();
       registerVisiblePageText();
       applySiteContent();
     }
@@ -1433,7 +1733,8 @@
       const tabs = [
         { id: 'overview', label: '总览与军需商店', icon: 'fa-store' },
         ...STAGE_CONFIGS.map(s => ({ id: s.id, label: s.shortTitle, icon: s.icon })),
-        { id: 'final', label: '最终大决战（抽毛巾）', icon: 'fa-trophy' }
+        { id: 'final', label: '最终大决战（抽毛巾）', icon: 'fa-trophy' },
+        { id: 'announcements', label: '现场公告', icon: 'fa-bullhorn' }
       ];
 
       const container = document.getElementById('navTabs');
@@ -1871,7 +2172,8 @@
           { title: '决胜局 · 终极全员战', winner: null, note: '' }
         ],
         shop: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
-        logs: []
+        logs: [],
+        announcements: []
       };
       addLog('管理员已重置全部活动数据，准备开启新一场旧约决战！', '系统', 'neutral');
       saveState();
@@ -2379,9 +2681,11 @@
       renderTimer();
       renderTabs();
       renderTopHeader();
+      renderAnnouncementBanner();
       if (activeTab === 'overview') renderOverview();
       if (activeTab.startsWith('stage')) renderStageDetail(activeTab);
       if (activeTab === 'final') renderFinal();
+      if (activeTab === 'announcements') renderAnnouncementsPage();
       renderLogs();
       registerVisiblePageText();
       applySiteContent();
