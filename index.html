@@ -702,7 +702,7 @@
     let isAdmin = false; // 默认进入为“查看者只读模式”
     let activeTab = 'overview';
     let stageModes = { stage1: 1, stage2: 1, stage3: 1, stage4: 1 };
-    let stageQuestionEditing = { stage1: null, stage2: null };
+    let stageQuestionEditing = { stage1: null, stage2: null, stage3: null, stage4: null };
     let manualAdjTeam = 'red';
     let timerInterval = null;
 
@@ -720,8 +720,8 @@
       stages: {
         stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
         stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
-        stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '' },
-        stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '' }
+        stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
+        stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null }
       },
       finalRounds: [
         { title: '第一局 · 先锋对决', winner: null, note: '' },
@@ -757,24 +757,23 @@
       ['stage1', 'stage2', 'stage3', 'stage4'].forEach((stageId) => {
         const incoming = incomingStages[stageId] && typeof incomingStages[stageId] === 'object' ? incomingStages[stageId] : {};
         mergedStages[stageId] = { ...(state.stages[stageId] || {}), ...incoming };
-        if (stageId === 'stage1' || stageId === 'stage2') {
-          const incomingQuestions = Array.isArray(incoming.questions) ? incoming.questions : (state.stages[stageId]?.questions || []);
-          mergedStages[stageId].questions = incomingQuestions
-            .filter(q => q && typeof q === 'object' && typeof q.prompt === 'string')
-            .slice(0, 60)
-            .map((q, index) => ({
-              id: String(q.id || `q_${stageId}_${index}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100),
-              prompt: String(q.prompt || '').slice(0, 2500),
-              options: Array.isArray(q.options) ? q.options.slice(0, 8).map(option => String(option).slice(0, 240)) : []
-            }))
-            .filter(q => q.prompt.trim());
-          const requestedActiveId = incoming.activeQuestionId !== undefined
-            ? incoming.activeQuestionId
-            : state.stages[stageId]?.activeQuestionId;
-          mergedStages[stageId].activeQuestionId = mergedStages[stageId].questions.some(q => q.id === requestedActiveId)
-            ? requestedActiveId
-            : null;
-        }
+        // 四个关卡统一维护独立题库；兼容旧版没有 questions 字段的状态
+        const incomingQuestions = Array.isArray(incoming.questions) ? incoming.questions : (state.stages[stageId]?.questions || []);
+        mergedStages[stageId].questions = incomingQuestions
+          .filter(q => q && typeof q === 'object' && typeof q.prompt === 'string')
+          .slice(0, 60)
+          .map((q, index) => ({
+            id: String(q.id || `q_${stageId}_${index}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100),
+            prompt: String(q.prompt || '').slice(0, 2500),
+            options: Array.isArray(q.options) ? q.options.slice(0, 8).map(option => String(option).slice(0, 240)) : []
+          }))
+          .filter(q => q.prompt.trim());
+        const requestedActiveId = incoming.activeQuestionId !== undefined
+          ? incoming.activeQuestionId
+          : state.stages[stageId]?.activeQuestionId;
+        mergedStages[stageId].activeQuestionId = mergedStages[stageId].questions.some(q => q.id === requestedActiveId)
+          ? requestedActiveId
+          : null;
       });
       state = {
         ...state,
@@ -1888,7 +1887,7 @@
     }
 
     function saveStageQuestion(stageId) {
-      if (!isAdmin || !['stage1', 'stage2'].includes(stageId) || !state.stages[stageId]) return;
+      if (!isAdmin || !['stage1', 'stage2', 'stage3', 'stage4'].includes(stageId) || !state.stages[stageId]) return;
       const promptInput = document.getElementById(`stageQuestionPrompt_${stageId}`);
       const optionsInput = document.getElementById(`stageQuestionOptions_${stageId}`);
       const prompt = String(promptInput?.value || '').trim();
@@ -1918,7 +1917,7 @@
     }
 
     function editStageQuestion(stageId, questionId) {
-      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      if (!isAdmin || !['stage1', 'stage2', 'stage3', 'stage4'].includes(stageId)) return;
       const question = state.stages[stageId]?.questions?.find(item => item.id === questionId);
       if (!question) return;
       stageQuestionEditing[stageId] = questionId;
@@ -1936,13 +1935,13 @@
     }
 
     function cancelEditStageQuestion(stageId) {
-      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      if (!isAdmin || !['stage1', 'stage2', 'stage3', 'stage4'].includes(stageId)) return;
       stageQuestionEditing[stageId] = null;
       renderStageDetail(stageId);
     }
 
     function setActiveStageQuestion(stageId, questionId) {
-      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      if (!isAdmin || !['stage1', 'stage2', 'stage3', 'stage4'].includes(stageId)) return;
       const stage = state.stages[stageId];
       if (!stage?.questions?.some(item => item.id === questionId)) return;
       stage.activeQuestionId = questionId;
@@ -1951,14 +1950,14 @@
     }
 
     function clearActiveStageQuestion(stageId) {
-      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      if (!isAdmin || !['stage1', 'stage2', 'stage3', 'stage4'].includes(stageId)) return;
       state.stages[stageId].activeQuestionId = null;
       saveState().then(ok => { if (ok) showToast('当前题目已撤下。', 'success'); });
       renderStageDetail(stageId);
     }
 
     function deleteStageQuestion(stageId, questionId) {
-      if (!isAdmin || !['stage1', 'stage2'].includes(stageId)) return;
+      if (!isAdmin || !['stage1', 'stage2', 'stage3', 'stage4'].includes(stageId)) return;
       const stage = state.stages[stageId];
       if (!stage) return;
       const question = stage.questions?.find(item => item.id === questionId);
@@ -1971,13 +1970,7 @@
       renderStageDetail(stageId);
     }
 
-    function updateStageAdminNotes(stageId, val) {
-      if (!isAdmin || !state.stages[stageId]) return;
-      state.stages[stageId].adminNotes = val;
-      saveState().then((ok) => {
-        if (ok) showToast('管理员内部关卡备注已保存并同步', 'success');
-      });
-    }
+    // 旧版 adminNotes 字段保留在云端状态中以兼容历史备份；新版界面改为四关独立题库。
 
     function updateStageReport(stageId) {
       if (!isAdmin) return;
@@ -2272,8 +2265,8 @@
         stages: {
           stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
           stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
-          stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '' },
-          stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '' }
+          stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
+          stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null }
         },
         finalRounds: [
           { title: '第一局 · 先锋对决', winner: null, note: '' },
@@ -2489,8 +2482,8 @@
       }).join('');
     }
 
-    // ==================== 第一、二关：公开出题板 + 管理员题库编辑 ====================
-    // 题目与选中的题目属于公开比赛内容；本版不在公开状态中保存答案密钥。
+    // ==================== 四大关卡：公开出题板 + 管理员题库编辑 ====================
+    // 四关题库和当前选题均属于公开比赛内容；不在公开状态中保存答案密钥。
     function renderStageQuestionBoard(stageId, st) {
       const questions = Array.isArray(st.questions) ? st.questions : [];
       const activeQuestion = questions.find(q => q.id === st.activeQuestionId) || null;
@@ -2688,20 +2681,8 @@
               class="admin-only w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none">${st.rules || cfg.defaultRules}</textarea>
           </div>
 
-          ${['stage1', 'stage2'].includes(stageId) ? renderStageQuestionBoard(stageId, st) : ''}
-
-          <!-- 管理员内部关卡提示：仅管理员与超级管理员界面显示 -->
-          <div data-content-ignore class="admin-only bg-violet-950/25 border border-violet-500/30 rounded-2xl p-4 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-black text-violet-300 uppercase tracking-wider flex items-center gap-1.5">
-                <i class="fa-solid fa-user-shield"></i> 管理员内部提示 / 本关补充信息
-              </span>
-              <span class="text-[11px] text-violet-300/70">仅管理员界面显示 · 失焦后自动保存</span>
-            </div>
-            <textarea onchange="updateStageAdminNotes('${stageId}', this.value)" rows="7"
-              placeholder="在这里记录主持人提示、题目答案、关卡流程、评分细则、备用方案或其他内部信息……"
-              class="w-full bg-slate-950/90 border border-violet-500/25 focus:border-violet-400 rounded-xl px-3 py-3 text-xs sm:text-sm text-slate-200 leading-relaxed focus:outline-none resize-y">${st.adminNotes || ''}</textarea>
-          </div>
+          <!-- 四关题库管理：管理员编辑题库，观察者只看当前发布题目 -->
+          ${renderStageQuestionBoard(stageId, st)}
 
           <!-- 红蓝两队本关资金看板 -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
