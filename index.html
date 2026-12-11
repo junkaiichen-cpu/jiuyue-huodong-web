@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旧约概论总复习 · 决战军需与计分指挥台</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Google Fonts: Inter 与 Noto Sans SC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- 引入 FontAwesome 图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans SC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* 查看者模式下隐藏 admin-only 元素 */
+    body:not(.is-admin) .admin-only {
+      display: none !important;
+    }
+    /* 管理员模式下隐藏 viewer-only 元素 */
+    body.is-admin .viewer-only {
+      display: none !important;
+    }
+    body:not(.is-superadmin) .superadmin-only {
+      display: none !important;
+    }
+    @keyframes urgentPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 24px 4px rgba(244, 63, 94, 0.75); }
+    }
+    .timer-urgent {
+      animation: urgentPulse 1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- ==================== 顶部固定导航栏与权限控制台 ==================== -->
+  <header class="bg-slate-900/95 border-b border-slate-800 sticky top-0 z-40 backdrop-blur-md shadow-xl">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌标识 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-amber-500/20 shrink-0">
+          <i class="fa-solid fa-scroll"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="siteTitle" data-content-key="site_title" class="text-base sm:text-xl font-black tracking-tight text-white">旧约概论总复习 · 决战指挥台</h1>
+            <span id="roleBadge" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1">
+              <i class="fa-solid fa-eye text-sky-400"></i> 查看者模式
+            </span>
+          </div>
+          <p id="siteSubtitle" data-content-key="site_subtitle" class="text-xs text-slate-400 hidden sm:block">知足常乐 · 快速答题 · 智慧者的劝言 · 猜猜我是谁 · 抽毛巾大决战</p>
+        </div>
+      </div>
+
+      <!-- 右侧权限切换与数据管理按钮 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- 查看者模式入口：解锁管理员 -->
+        <button onclick="openUnlockModal()" class="viewer-only px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5 active:scale-95">
+          <i class="fa-solid fa-lock"></i> 解锁管理员模式
+        </button>
+
+        <!-- 管理员模式专属控制 -->
+        <button onclick="openPinSettingsModal()" class="admin-only px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="修改管理员密码">
+          <i class="fa-solid fa-key text-amber-400"></i>
+          <span class="hidden md:inline">改密码</span>
+        </button>
+
+        <button onclick="openContentEditor()" class="superadmin-only px-3 py-2 rounded-xl bg-violet-700 hover:bg-violet-600 text-white border border-violet-500/50 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="编辑页面文字">
+          <i class="fa-solid fa-pen-to-square"></i><span class="hidden md:inline">页面文字</span>
+        </button>
+
+        <button onclick="exportJsonBackup()" class="admin-only px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="导出 JSON 完整备份">
+          <i class="fa-solid fa-download text-sky-400"></i>
+          <span class="hidden md:inline">导出备份</span>
+        </button>
+
+        <button onclick="triggerImportJson()" class="admin-only px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="导入 JSON 备份">
+          <i class="fa-solid fa-upload text-emerald-400"></i>
+          <span class="hidden md:inline">导入备份</span>
+        </button>
+        <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="handleImportJson(event)">
+
+        <button onclick="exportTextReport()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="导出文本战报">
+          <i class="fa-solid fa-file-lines text-amber-400"></i>
+          <span class="hidden md:inline">战报</span>
+        </button>
+
+        <button onclick="openResetModal()" class="admin-only px-3 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800/70 text-xs sm:text-sm font-bold transition flex items-center gap-1.5" title="重置所有数据">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span class="hidden md:inline">重置</span>
+        </button>
+
+        <button onclick="lockAdminMode()" class="admin-only px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5 active:scale-95">
+          <i class="fa-solid fa-lock-open"></i> 锁定为查看者
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 多标签页（子页面）导航条 ==================== -->
+    <div class="bg-slate-950/90 border-t border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 flex items-center gap-1.5 overflow-x-auto py-2" id="navTabs">
+        <!-- JS 动态渲染 6 个子页面标签 -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主内容展示区 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- ==================== 全局大屏倒计时器（所有人可见，仅管理员可控） ==================== -->
+    <section id="timerBanner" class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-500/40 rounded-2xl p-4 sm:px-6 sm:py-4 shadow-2xl transition-all duration-300">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+        <!-- 左侧：倒计时标题与大字号显示 -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+          <div id="timerIconBox" class="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl shrink-0">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div>
+            <!-- 倒计时标题：查看者只读，管理员可随时改字 -->
+            <div class="flex items-center justify-center sm:justify-start gap-2 mb-0.5">
+              <span id="timerLabelDisplay" class="viewer-only text-sm sm:text-base font-black text-amber-300 tracking-wide">本轮倒计时</span>
+              <input id="timerLabelInput" type="text" onchange="updateTimerLabel(this.value)" placeholder="输入倒计时标题..."
+                class="admin-only bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-0.5 text-sm font-black text-amber-300 focus:outline-none w-48 sm:w-60">
+              <span id="timerStatusTag" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+                已就绪
+              </span>
+            </div>
+            <!-- 超大号数字时钟 -->
+            <div id="timerDigits" class="text-4xl sm:text-6xl font-black tracking-wider text-white tabular-nums leading-none mt-1">
+              05:00
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：仅管理员可见的时间设置与启停控制面板 -->
+        <div class="admin-only flex flex-wrap items-center justify-center lg:justify-end gap-2.5 bg-slate-950/90 border border-slate-800 rounded-2xl p-3">
+          <!-- 快捷预设时间按钮 -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="presetTimer(1, 0)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-xs transition">1分</button>
+            <button onclick="presetTimer(3, 0)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-xs transition">3分</button>
+            <button onclick="presetTimer(5, 0)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-xs transition">5分</button>
+            <button onclick="presetTimer(10, 0)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-xs transition">10分</button>
+          </div>
+
+          <div class="h-6 w-px bg-slate-800 hidden sm:block"></div>
+
+          <!-- 自定义分/秒输入 -->
+          <div class="flex items-center gap-1.5">
+            <input id="timerMinInput" type="number" min="0" max="99" value="5" class="w-14 bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-lg px-2 py-1.5 text-center text-sm font-black text-white tabular-nums focus:outline-none">
+            <span class="text-xs font-bold text-slate-400">分</span>
+            <input id="timerSecInput" type="number" min="0" max="59" value="0" class="w-14 bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-lg px-2 py-1.5 text-center text-sm font-black text-white tabular-nums focus:outline-none">
+            <span class="text-xs font-bold text-slate-400">秒</span>
+            <button onclick="applyCustomTimer()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-500/40 font-black text-xs transition">
+              设定
+            </button>
+          </div>
+
+          <div class="h-6 w-px bg-slate-800 hidden sm:block"></div>
+
+          <!-- 开始 / 暂停 / 重置控制 -->
+          <div class="flex items-center gap-1.5">
+            <button id="timerToggleBtn" onclick="toggleTimer()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5 active:scale-95">
+              <i class="fa-solid fa-play"></i> 开始
+            </button>
+            <button onclick="resetTimer()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-xs sm:text-sm border border-slate-700 transition flex items-center gap-1 active:scale-95">
+              <i class="fa-solid fa-rotate-right"></i> 重置
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 顶部常驻：红蓝两队核心财务与总比分摘要条 ==================== -->
+    <section class="grid grid-cols-1 md:grid-cols-11 gap-3 items-stretch">
+      <!-- 红队概览卡 -->
+      <div class="md:col-span-5 bg-gradient-to-r from-rose-950/70 via-slate-900 to-slate-900 border-2 border-rose-500/40 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-lg">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-black text-xs shrink-0">红队</span>
+            <h2 id="redNameDisplay" class="viewer-only font-black text-lg sm:text-xl text-white truncate">犹大狮子队（红）</h2>
+            <input id="redNameInput" type="text" onchange="updateTeamName('red', this.value)"
+              class="admin-only bg-slate-950/80 border border-rose-500/40 focus:border-rose-400 text-white font-black text-lg sm:text-xl px-2.5 py-0.5 rounded-lg w-full focus:outline-none">
+          </div>
+          <div class="text-xs text-rose-200/80 font-bold flex flex-wrap gap-x-3 gap-y-0.5">
+            <span>累计总获得：<strong id="redTotalEarned" class="text-white tabular-nums">¥0</strong></span>
+            <span>已消费：<strong id="redTotalSpent" class="text-rose-300 tabular-nums">¥0</strong></span>
+          </div>
+        </div>
+        <div class="text-right shrink-0 bg-slate-950/80 border border-rose-500/30 px-3.5 py-2 rounded-xl">
+          <div class="text-[11px] font-bold text-rose-300 uppercase">可用余额</div>
+          <div class="text-2xl sm:text-3xl font-black text-amber-400 tabular-nums">¥<span id="redBalance">0</span></div>
+        </div>
+      </div>
+
+      <!-- 中央决战总比分徽章 -->
+      <div onclick="switchTab('final')" class="md:col-span-1 bg-slate-900 hover:bg-slate-800/90 border-2 border-amber-500/40 rounded-2xl p-2.5 flex md:flex-col items-center justify-center gap-2 cursor-pointer transition shadow-lg" title="点击进入最终大决战页面">
+        <span class="text-[11px] font-black text-amber-400 uppercase tracking-wider text-center">决战比分</span>
+        <div class="flex items-center gap-1.5 text-2xl sm:text-3xl font-black tabular-nums">
+          <span id="topScoreRed" class="text-rose-400">0</span>
+          <span class="text-slate-600 text-lg">:</span>
+          <span id="topScoreBlue" class="text-sky-400">0</span>
+        </div>
+      </div>
+
+      <!-- 蓝队概览卡 -->
+      <div class="md:col-span-5 bg-gradient-to-l from-sky-950/70 via-slate-900 to-slate-900 border-2 border-sky-500/40 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-lg">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-black text-xs shrink-0">蓝队</span>
+            <h2 id="blueNameDisplay" class="viewer-only font-black text-lg sm:text-xl text-white truncate">大卫勇士队（蓝）</h2>
+            <input id="blueNameInput" type="text" onchange="updateTeamName('blue', this.value)"
+              class="admin-only bg-slate-950/80 border border-sky-500/40 focus:border-sky-400 text-white font-black text-lg sm:text-xl px-2.5 py-0.5 rounded-lg w-full focus:outline-none">
+          </div>
+          <div class="text-xs text-sky-200/80 font-bold flex flex-wrap gap-x-3 gap-y-0.5">
+            <span>累计总获得：<strong id="blueTotalEarned" class="text-white tabular-nums">¥0</strong></span>
+            <span>已消费：<strong id="blueTotalSpent" class="text-sky-300 tabular-nums">¥0</strong></span>
+          </div>
+        </div>
+        <div class="text-right shrink-0 bg-slate-950/80 border border-sky-500/30 px-3.5 py-2 rounded-xl">
+          <div class="text-[11px] font-bold text-sky-300 uppercase">可用余额</div>
+          <div class="text-2xl sm:text-3xl font-black text-amber-400 tabular-nums">¥<span id="blueBalance">0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 子页面 1：总览与军需道具商店 ==================== -->
+    <div id="tab-overview" class="tab-panel space-y-6">
+      <!-- 四大关卡获得金额明细汇总表 -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+              <i class="fa-solid fa-table-list"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-black text-white">四大关卡获得金额汇总表</h2>
+              <p class="text-xs text-slate-400">点击任意关卡可直接跳转至该关卡子页面查看战报或录入金额</p>
+            </div>
+          </div>
+          <button onclick="openManualAdjustModal()" class="admin-only px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 text-xs font-black transition flex items-center gap-1.5">
+            <i class="fa-solid fa-sliders"></i> 手动微调总余额
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-xs font-black text-slate-400 uppercase">
+                <th class="py-3 px-3">关卡名称与对应圣经板块</th>
+                <th class="py-3 px-3 text-right text-rose-400" id="thRedName">红队获得</th>
+                <th class="py-3 px-3 text-right text-sky-400" id="thBlueName">蓝队获得</th>
+                <th class="py-3 px-3 hidden sm:table-cell">本关战报摘要</th>
+                <th class="py-3 px-3 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 军需道具商店 & 两队已购背包 -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 左侧 7 列：军需道具商店 -->
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                <i class="fa-solid fa-store"></i>
+              </div>
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-white">决战军需道具商店</h2>
+                <p class="text-xs text-slate-400">用于最终“抽毛巾三局两胜”大决战的战术装备与援军</p>
+              </div>
+            </div>
+            <button onclick="openItemModal()" class="admin-only px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5 active:scale-95">
+              <i class="fa-solid fa-plus"></i> 新增道具
+            </button>
+          </div>
+
+          <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- 右侧 5 列：红蓝两队已购道具背包 -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <h3 id="bagTitleRed" class="font-black text-base text-white">红队 · 已购军需背包</h3>
+              </div>
+              <span id="bagCountRed" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">0 件可用</span>
+            </div>
+            <div id="bagListRed" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="bg-slate-900 border border-sky-500/30 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                <h3 id="bagTitleBlue" class="font-black text-base text-white">蓝队 · 已购军需背包</h3>
+              </div>
+              <span id="bagCountBlue" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">0 件可用</span>
+            </div>
+            <div id="bagListBlue" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 子页面 2~5：四大关卡专属子页面 ==================== -->
+    <div id="tab-stage" class="tab-panel hidden space-y-6"></div>
+
+    <!-- ==================== 子页面 6：最终大决战（抽毛巾三局两胜） ==================== -->
+    <div id="tab-final" class="tab-panel hidden space-y-6">
+      <section class="bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-500/40 rounded-2xl p-5 sm:p-6 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl">
+              <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-white">最终大决战 · 抽毛巾三局两胜</h2>
+              <p class="text-xs sm:text-sm text-slate-400">安全第一：仅限扯取腰间/背后毛巾，严禁拉扯衣物或推搡</p>
+            </div>
+          </div>
+          <div id="finalChampionBanner" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm font-black text-slate-300">
+            战况进行中 · 先胜两局者夺冠
+          </div>
+        </div>
+
+        <div id="finalRoundsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"></div>
+
+        <div class="pt-4 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-amber-400"></i> 决战现场 · 军需道具实时核销区
+            </h3>
+            <span class="viewer-only text-xs text-slate-400 font-bold">当前为查看者模式，由裁判/管理员执行核销</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4">
+              <h4 id="finalBagTitleRed" class="font-black text-rose-400 mb-3">红队可用道具</h4>
+              <div id="finalBagListRed" class="space-y-2"></div>
+            </div>
+            <div class="bg-slate-900/90 border border-sky-500/30 rounded-2xl p-4">
+              <h4 id="finalBagTitleBlue" class="font-black text-sky-400 mb-3">蓝队可用道具</h4>
+              <div id="finalBagListBlue" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== 底部常驻：现场实时流水账单 ==================== -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-slate-400"></i>
+          <h2 class="text-sm sm:text-base font-black text-white">现场实时流水账单（全流程防争议记录）</h2>
+        </div>
+        <button onclick="clearLogsOnly()" class="admin-only text-xs font-bold text-slate-400 hover:text-slate-200 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 transition">
+          清空日志
+        </button>
+      </div>
+      <div id="logContainer" class="max-h-44 overflow-y-auto space-y-1.5 text-xs sm:text-sm font-medium pr-1"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 弹窗 1：解锁管理员密码模态框 ==================== -->
+  <div id="unlockModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-black text-white flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-amber-400"></i> 解锁管理员模式
+        </h3>
+        <button onclick="closeModal('unlockModal')" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">输入普通管理员密码或超级管理员密码。普通管理员可管理比赛；超级管理员还可以编辑页面文字及管理两种管理员密码。</p>
+      <div>
+        <input id="unlockPinInput" type="password" autocomplete="current-password" maxlength="256" placeholder="请输入管理员密码"
+          onkeydown="if(event.key==='Enter') submitUnlock()"
+          class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-4 py-3 text-center text-xl font-black tracking-widest text-white focus:outline-none">
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('unlockModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">取消</button>
+        <button onclick="submitUnlock()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition">确认解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：管理员密码管理 ==================== -->
+  <div id="pinSettingsModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-black text-white">管理员密码管理</h3>
+        <button onclick="closeModal('pinSettingsModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="pinTargetWrap">
+        <label class="block text-xs font-bold text-slate-400 mb-1">要修改的密码</label>
+        <select id="pinTargetRole" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white">
+          <option value="admin">普通管理员密码</option>
+          <option value="superadmin">超级管理员密码</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">新密码（至少 12 个字符）</label>
+        <input id="newPinInput" type="password" autocomplete="new-password" maxlength="256" placeholder="输入新密码..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-base font-black text-white focus:outline-none">
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('pinSettingsModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">取消</button>
+        <button onclick="saveNewPin()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition">保存新密码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 超级管理员页面文字编辑器 -->
+  <div id="contentEditorModal" data-content-ignore class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-violet-500/40 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-black text-white">超级管理员 · 页面文字编辑</h3>
+        <button onclick="closeModal('contentEditorModal')" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <p class="text-xs text-slate-400">编辑 JSON 中的文字字段。保存后所有打开页面的用户都会收到更新。系统会收集各页面已渲染的固定文字、按钮、提示和输入框占位文字；动态比赛数据不会作为文案覆盖。</p>
+      <textarea id="siteContentJson" rows="15" spellcheck="false" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-3 text-xs sm:text-sm font-mono text-emerald-200"></textarea>
+      <div class="flex gap-2 justify-end">
+        <button onclick="closeModal('contentEditorModal')" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-sm">取消</button>
+        <button id="saveSiteContentButton" onclick="saveSiteContent()" class="px-5 py-2.5 rounded-xl bg-violet-600 text-white font-black text-sm disabled:opacity-50 disabled:cursor-wait">保存并同步所有用户</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：手动微调总余额模态框 ==================== -->
+  <div id="manualAdjustModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-lg font-black text-white">手动微调队伍总余额</h3>
+        <button onclick="closeModal('manualAdjustModal')" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">用于临时奖励、特殊扣罚或纠偏，不会改变四大关卡的单独记录。</p>
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="adjTeamRedBtn" onclick="selectAdjTeam('red')" class="py-2 rounded-xl bg-rose-600 text-white font-black text-sm border border-rose-400">红队</button>
+          <button type="button" id="adjTeamBlueBtn" onclick="selectAdjTeam('blue')" class="py-2 rounded-xl bg-slate-800 text-slate-400 font-black text-sm border border-slate-700">蓝队</button>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">调整金额（正数为增加，负数为扣除）</label>
+          <input id="adjAmountInput" type="number" placeholder="例如：2000 或 -1000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-base font-black text-amber-400 focus:outline-none focus:border-amber-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">备注说明</label>
+          <input id="adjReasonInput" type="text" placeholder="例如：纪律加分 / 场外交易补差" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('manualAdjustModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">取消</button>
+        <button onclick="submitManualAdjust()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition">确认调整</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 4：新增 / 编辑道具模态框 ==================== -->
+  <div id="itemModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="itemModalTitle" class="text-lg font-black text-white">新增决战道具</h3>
+        <button onclick="closeModal('itemModal')" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <input type="hidden" id="editItemId">
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">道具名称 *</label>
+          <input id="itemNameInput" type="text" placeholder="例如：复活卡 / 挖角援军卡" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">售价（资金）*</label>
+            <input id="itemPriceInput" type="number" min="0" step="100" placeholder="例如：5000" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-amber-400 focus:outline-none focus:border-amber-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">初始库存数量 *</label>
+            <input id="itemStockInput" type="number" min="0" placeholder="例如：3" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amber-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">图标 Emoji</label>
+          <input id="itemIconInput" type="text" placeholder="例如：🛡️ 或 💖 或 🤝" value="⚡" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">道具效果说明</label>
+          <textarea id="itemDescInput" rows="2" placeholder="简述该道具在抽毛巾决战中的用法..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('itemModal')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">取消</button>
+        <button onclick="saveItem()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm transition">保存道具</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 5：确认重置模态框 ==================== -->
+  <div id="resetModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-rose-500/40 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-lg font-black text-white">确认重置全部活动数据？</h3>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        将清零两队资金、四大关卡记录、决战比分、已购道具与日志（管理员密码将保留）。
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeModal('resetModal')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm transition">取消</button>
+        <button onclick="confirmFullReset()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm transition">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部浮动提示框 Toast -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ==================== 常量与预设配置 ====================
+    // ==================== Supabase 云端配置 ====================
+    const SUPABASE_URL = 'https://brevqszlemkdmzjolmzh.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_qSF04gfzg4vl37GTO7n5qw_K_DO_Qnq';
+    const APP_API_URL = `${SUPABASE_URL}/functions/v1/app-api`;
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const STORAGE_KEY = 'ot_revival_commander_v3';
+    let stateVersion = null;
+    let remoteStateMissing = false;
+    let adminSessionToken = null;
+    let currentAdminRole = 'viewer';
+    let isSuperAdmin = false;
+    let saveQueue = Promise.resolve();
+    let cloudSaveInFlight = false;
+    let realtimeChannel = null;
+    let siteContent = { texts: {} };
+    const pageTextCatalog = Object.create(null);
+    let viewerTimerInterval = null;
+
+    const STAGE_CONFIGS = [
+      {
+        id: 'stage1',
+        shortTitle: '第一关：知足常乐',
+        fullTitle: '第一关：知足常乐（摩西五经）',
+        subtitle: '创世记 — 申命记 · 翻牌竞购博弈与立约顺服',
+        icon: 'fa-scale-balanced',
+        quickAmounts: [1, 5, 10, 100, 500, 1000, 5000, 10000, 100000],
+        defaultRules: '本关采用“翻牌竞购”机制：牌堆包含 1、5、10、100、500、1000、5000、10000、100000 元及“对方队员牌”。每翻一张牌前回答 1 道五经核心题；观战方随时可喊价收购主攻手手中的底牌！',
+        metricLabel: '翻牌结果 / 竞购交易亮点',
+        metricPlaceholder: '例如：红队最终保留 10,000 牌；蓝队出价 3,000 买走红队首抽牌...',
+        guideTip: '提示：本关内置完整 1 元至 10 万元翻牌面额按钮，支持切换“+ 增加”或“- 扣除”处理两队互相竞购出价！'
+      },
+      {
+        id: 'stage2',
+        shortTitle: '第二关：快速答题',
+        fullTitle: '第二关：快速答题（历史书）',
+        subtitle: '约书亚记 — 以斯帖记 · 历史脉络与神掌权快问快答',
+        icon: 'fa-stopwatch',
+        quickAmounts: [1, 5, 10, 100, 500, 1000, 5000, 10000, 100000],
+        defaultRules: '围绕约书亚记至以斯帖记共 12 卷历史书进行限时快问快答与时间轴排序。每答对 1 题奖励固定资金，最先完整排出“旧约历史时间线”的队伍获得额外速度大奖！',
+        metricLabel: '答对题数 / 用时统计',
+        metricPlaceholder: '例如：红队答对 12 题（用时 48 秒），蓝队答对 10 题（用时 55 秒）...',
+        guideTip: '提示：可按每答对一题奖励固定资金或最快完成奖快捷入账。'
+      },
+      {
+        id: 'stage3',
+        shortTitle: '第三关：智慧者的劝言',
+        fullTitle: '第三关：智慧者的劝言（诗歌智慧书）',
+        subtitle: '约伯记 — 雅歌 · 苦难主权、真实倾诉与敬畏智慧情境对决',
+        icon: 'fa-feather-pointed',
+        quickAmounts: [1, 5, 10, 100, 500, 1000, 5000, 10000, 100000],
+        defaultRules: '主持人给出贴近生活的真实处境（遭遇委屈打击、人生虚空迷茫、人际冲突抉择），两队抢答对应哪一卷诗歌智慧书（约伯记、诗篇、箴言、传道书、雅歌），并用一句话给出合乎圣经智慧的劝言。',
+        metricLabel: '情境评分 / 金句表现',
+        metricPlaceholder: '例如：约伯记与箴言情境应对满分，获额外智慧共情奖 ¥2,000...',
+        guideTip: '提示：根据两队对生活情境的书卷匹配准确度与智慧回应深度发放资金。'
+      },
+      {
+        id: 'stage4',
+        shortTitle: '第四关：猜猜我是谁',
+        fullTitle: '第四关：猜猜我是谁（大小先知书合并）',
+        subtitle: '以赛亚书 — 玛拉基书 · 十七卷先知书核心意象与人物抢答',
+        icon: 'fa-mask',
+        quickAmounts: [1, 5, 10, 100, 500, 1000, 5000, 10000, 100000],
+        defaultRules: '大小先知书共 17 卷合并挑战！主持人依次给出三条线索（核心神学关键词、标志性比喻/异象、时代背景），越早猜出对应的先知书卷名称，获得的赏金越高！',
+        metricLabel: '猜中先知书卷 / 抢答得分',
+        metricPlaceholder: '例如：猜中何西阿、阿摩司、以西结等 9 卷先知书，连胜奖励...',
+        guideTip: '提示：本关合并大小先知书，猜对书卷名及核心神学词即可点击对应金额入账。'
+      }
+    ];
+
+    const STAGE_TEXT_DEFAULTS = Object.fromEntries(
+      STAGE_CONFIGS.map(cfg => [cfg.id, { shortTitle: cfg.shortTitle, fullTitle: cfg.fullTitle, subtitle: cfg.subtitle }])
+    );
+
+    const DEFAULT_SHOP_ITEMS = [
+      {
+        id: 'item_revive',
+        name: '复活卡（二次生命）',
+        price: 8000,
+        stock: 4,
+        icon: '💖',
+        desc: '毛巾被扯下后立即原地复活重新系上毛巾，每名队员单局限用 1 次。'
+      },
+      {
+        id: 'item_recruit',
+        name: '挖角援军卡',
+        price: 15000,
+        stock: 2,
+        icon: '🤝',
+        desc: '单局内从对方阵营临时征调 1 名指定队员加入己方阵营参战！'
+      },
+      {
+        id: 'item_shield',
+        name: '绝对免扯护盾（15秒）',
+        price: 5000,
+        stock: 4,
+        icon: '🛡️',
+        desc: '裁判吹哨生效，15 秒内本队全员毛巾处于无敌保护状态，不可被扯。'
+      },
+      {
+        id: 'item_handcuff',
+        name: '单手封印令',
+        price: 6000,
+        stock: 3,
+        icon: '⛓️',
+        desc: '指定对方 1 名主力队员在接下来 30 秒内只能用单手防守或进攻。'
+      },
+      {
+        id: 'item_fortify',
+        name: '双层加固毛巾',
+        price: 4000,
+        stock: 4,
+        icon: '🧣',
+        desc: '允许 1 名队员额外多佩戴一条“假毛巾”，对手必须扯掉两条才算淘汰。'
+      },
+      {
+        id: 'item_pause',
+        name: '战术暂停锦囊',
+        price: 3000,
+        stock: 3,
+        icon: '⏱️',
+        desc: '决战中可喊停 10 秒重新调整站位与包夹阵型。'
+      }
+    ];
+
+    // ==================== 全局应用状态 ====================
+    let isAdmin = false; // 默认进入为“查看者只读模式”
+    let activeTab = 'overview';
+    let stageModes = { stage1: 1, stage2: 1, stage3: 1, stage4: 1 };
+    let manualAdjTeam = 'red';
+    let timerInterval = null;
+
+    let state = {
+      timer: {
+        label: '本轮倒计时',
+        initialSeconds: 300,
+        remainingSeconds: 300,
+        running: false
+      },
+      teams: {
+        red: { name: 'AAA卖鱼约拿哥（红）', manualBonus: 0, bag: [] },
+        blue: { name: '尼希米建筑有限公司（蓝）', manualBonus: 0, bag: [] }
+      },
+      stages: {
+        stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '' },
+        stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '' },
+        stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '' },
+        stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '' }
+      },
+      finalRounds: [
+        { title: '第一局 · 先锋对决', winner: null, note: '' },
+        { title: '第二局 · 军需战术战', winner: null, note: '' },
+        { title: '决胜局 · 终极全员战', winner: null, note: '' }
+      ],
+      shop: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
+      logs: []
+    };
+
+    // ==================== 数据计算核心 ====================
+    function getTeamFinance(teamKey) {
+      let stagesSum = 0;
+      Object.values(state.stages).forEach(st => {
+        stagesSum += (teamKey === 'red' ? st.redEarned : st.blueEarned);
+      });
+      const totalEarned = stagesSum + (state.teams[teamKey].manualBonus || 0);
+      const totalSpent = state.teams[teamKey].bag.reduce((sum, entry) => {
+        return sum + entry.price * (entry.qty + entry.usedCount);
+      }, 0);
+      const balance = totalEarned - totalSpent;
+      return { stagesSum, totalEarned, totalSpent, balance };
+    }
+
+    // ==================== 云端状态、保存和实时同步 ====================
+    function mergeIntoState(parsed, keepTimerRunning = true) {
+      if (!parsed || typeof parsed !== 'object') return;
+      const clean = { ...parsed };
+      delete clean.adminPin;
+      state = {
+        ...state,
+        ...clean,
+        timer: { ...state.timer, ...(clean.timer || {}), running: keepTimerRunning ? Boolean(clean.timer?.running) : false },
+        teams: { ...state.teams, ...(clean.teams || {}) },
+        stages: { ...state.stages, ...(clean.stages || {}) }
+      };
+    }
+
+    async function callAppApi(action, payload = {}, token = null) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
+      let response;
+      try {
+        response = await fetch(APP_API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${token || SUPABASE_PUBLISHABLE_KEY}`
+          },
+          body: JSON.stringify({ action, ...payload }),
+          signal: controller.signal
+        });
+      } catch (error) {
+        if (error.name === 'AbortError') throw new Error('服务器响应超时（30 秒），请检查网络后重试。');
+        throw error;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(result.error || `服务器请求失败（${response.status}）`);
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    }
+
+    async function refreshCloudState(showError = false) {
+      const { data, error } = await supabaseClient.from('game_state').select('state,version').eq('id', 'main').maybeSingle();
+      if (error) {
+        if (showError) showToast('读取云端数据失败：' + error.message, 'error');
+        throw error;
+      }
+      if (data) {
+        stateVersion = Number(data.version);
+        remoteStateMissing = false;
+        mergeIntoState(data.state, true);
+        renderAll();
+        syncViewerTimerTicker();
+      } else {
+        stateVersion = null;
+        remoteStateMissing = true;
+      }
+      return data;
+    }
+
+    // ==================== 全页面文案自动登记与云端覆盖 ====================
+    // 所有被发现的固定界面文字会保存在内存目录中；动态数据需用 data-content-ignore 排除。
+    function contentHash(value) {
+      let h = 2166136261;
+      for (let i = 0; i < value.length; i++) {
+        h ^= value.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(36);
+    }
+
+    function rememberPageText(key, value) {
+      if (!key || Object.prototype.hasOwnProperty.call(pageTextCatalog, key)) return;
+      pageTextCatalog[key] = String(value ?? '');
+    }
+
+    function isContentEditorNode(node) {
+      if (!node || !node.closest) return false;
+      return !!node.closest('#contentEditorModal, #toastContainer, script, style, textarea, input, svg, [data-content-ignore], [data-content-key]');
+    }
+
+    function elementsIncludingRoot(root, selector) {
+      const elements = [];
+      if (root?.nodeType === Node.ELEMENT_NODE && root.matches?.(selector)) elements.push(root);
+      root?.querySelectorAll?.(selector).forEach(el => elements.push(el));
+      return elements;
+    }
+
+    function registerPageTextNodes(root = document) {
+      const texts = siteContent?.texts || {};
+
+      // 手工指定的旧文案键继续兼容，并保留最初的默认文字。
+      elementsIncludingRoot(root, '[data-content-key]').forEach((el) => {
+        const key = el.getAttribute('data-content-key');
+        if (!key) return;
+        if (!el.hasAttribute('data-content-original')) {
+          el.setAttribute('data-content-original', el.textContent || '');
+        }
+        rememberPageText(key, el.getAttribute('data-content-original') || '');
+        if (Object.prototype.hasOwnProperty.call(texts, key)) el.textContent = String(texts[key]);
+      });
+
+      // 已登记节点即使之后被重新渲染，也会继续加入总目录。
+      elementsIncludingRoot(root, '[data-auto-content-key]').forEach((el) => {
+        rememberPageText(
+          el.getAttribute('data-auto-content-key'),
+          el.getAttribute('data-auto-content-original') || el.textContent || ''
+        );
+      });
+
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach((node) => {
+        const parent = node.parentElement;
+        if (!parent || isContentEditorNode(parent) || parent.closest('[data-auto-content-key]')) return;
+        const original = node.nodeValue || '';
+        const trimmed = original.trim();
+        if (!trimmed || !/[\u3400-\u9fffA-Za-z0-9]/.test(trimmed)) return;
+        // 纯数值和持续变化的比赛数值不作为可编辑界面文案。
+        if (/^[¥$€]?\s*[\d,.:%+\-]+\s*$/.test(trimmed)) return;
+        if (parent.closest('#timerDigits, #roleBadge, #redBalance, #blueBalance, #redTotalEarned, #blueTotalEarned, #redTotalSpent, #blueTotalSpent, #topScoreRed, #topScoreBlue')) return;
+
+        const key = 'auto_text_' + contentHash(trimmed);
+        rememberPageText(key, trimmed);
+        if (parent.tagName === 'OPTION') {
+          parent.setAttribute('data-auto-content-key', key);
+          parent.setAttribute('data-auto-content-original', trimmed);
+          if (Object.prototype.hasOwnProperty.call(texts, key)) parent.textContent = String(texts[key]);
+          return;
+        }
+        const span = document.createElement('span');
+        span.setAttribute('data-auto-content-key', key);
+        span.setAttribute('data-auto-content-original', trimmed);
+        span.textContent = Object.prototype.hasOwnProperty.call(texts, key) ? String(texts[key]) : original;
+        node.replaceWith(span);
+      });
+
+      // placeholder、title 等非文本节点提示也进入文案目录。
+      elementsIncludingRoot(root, '[placeholder], [title]').forEach((el) => {
+        if (el.closest('#contentEditorModal, [data-content-ignore]')) return;
+        ['placeholder', 'title'].forEach((attr) => {
+          if (!el.hasAttribute(attr)) return;
+          const originalAttr = 'data-auto-' + attr + '-original';
+          const keyAttr = 'data-auto-' + attr + '-key';
+          const original = el.getAttribute(originalAttr) ?? el.getAttribute(attr) ?? '';
+          if (!original.trim()) return;
+          const key = 'auto_' + attr + '_' + contentHash(original.trim());
+          el.setAttribute(originalAttr, original);
+          el.setAttribute(keyAttr, key);
+          rememberPageText(key, original);
+          if (Object.prototype.hasOwnProperty.call(texts, key)) el.setAttribute(attr, String(texts[key]));
+        });
+      });
+    }
+
+    function applySiteContent() {
+      const texts = siteContent?.texts || {};
+      // 先应用原有手工文案键（例如 site_title / site_subtitle）。
+      // 这些节点在初次扫描时可能早于云端内容加载，因此必须在每次应用时再次读取云端值。
+      document.querySelectorAll('[data-content-key]').forEach((el) => {
+        const key = el.getAttribute('data-content-key');
+        if (!key || !Object.prototype.hasOwnProperty.call(texts, key)) return;
+        const nextText = String(texts[key]);
+        if (el.textContent !== nextText) el.textContent = nextText;
+      });
+
+      // 文案节点在初始加载、页面渲染和编辑器目录收集时登记；应用覆盖时不再重复遍历整棵 DOM。
+      document.querySelectorAll('[data-auto-content-key]').forEach((el) => {
+        const key = el.getAttribute('data-auto-content-key');
+        if (Object.prototype.hasOwnProperty.call(texts, key)) {
+          const nextText = String(texts[key]);
+          if (el.textContent !== nextText) el.textContent = nextText;
+        }
+      });
+      document.querySelectorAll('[data-auto-placeholder-key], [data-auto-title-key]').forEach((el) => {
+        ['placeholder', 'title'].forEach((attr) => {
+          const key = el.getAttribute('data-auto-' + attr + '-key');
+          if (key && Object.prototype.hasOwnProperty.call(texts, key)) {
+            const nextValue = String(texts[key]);
+            if (el.getAttribute(attr) !== nextValue) el.setAttribute(attr, nextValue);
+          }
+        });
+      });
+      STAGE_CONFIGS.forEach((cfg) => {
+        ['shortTitle', 'fullTitle', 'subtitle'].forEach((field) => {
+          const key = `${cfg.id}_${field}`;
+          if (Object.prototype.hasOwnProperty.call(texts, key)) cfg[field] = String(texts[key]);
+        });
+      });
+      if (texts.site_title) document.title = String(texts.site_title);
+    }
+
+    function registerVisiblePageText() {
+      // 只扫描当前显示的主页面、导航和流水区，不持续监听整棵 DOM。
+      const pageRoot = activeTab === 'overview'
+        ? document.getElementById('tab-overview')
+        : activeTab === 'final'
+          ? document.getElementById('tab-final')
+          : document.getElementById('tab-stage');
+      if (pageRoot) registerPageTextNodes(pageRoot);
+      registerPageTextNodes(document.getElementById('navTabs'));
+      registerPageTextNodes(document.getElementById('logContainer'));
+    }
+
+    function registerInitialPageText() {
+      // 首次只登记现有静态文案。后续页面切换/重绘时再登记对应可见区域。
+      if (document.body) registerPageTextNodes(document);
+    }
+
+    function collectAllPageText() {
+      const previousTab = activeTab;
+      // 强制渲染所有主页面，目录会跨页面累计，不再只保留最后一个页面的文案。
+      ['overview', 'stage1', 'stage2', 'stage3', 'stage4', 'final'].forEach((tab) => {
+        activeTab = tab;
+        if (tab === 'overview') { renderOverview(); registerPageTextNodes(document.getElementById('tab-overview')); }
+        else if (tab.startsWith('stage')) { renderStageDetail(tab); registerPageTextNodes(document.getElementById('tab-stage')); }
+        else { renderFinal(); registerPageTextNodes(document.getElementById('tab-final')); }
+      });
+      activeTab = previousTab;
+      renderAll();
+      registerPageTextNodes(document.getElementById(previousTab === 'overview' ? 'tab-overview' : previousTab === 'final' ? 'tab-final' : 'tab-stage'));
+
+      const catalog = { ...pageTextCatalog };
+      // 使用不可变默认值，避免已保存的覆盖文字被误当作默认值重新写入。
+      STAGE_CONFIGS.forEach((cfg) => {
+        ['shortTitle', 'fullTitle', 'subtitle'].forEach((field) => {
+          catalog[`${cfg.id}_${field}`] = STAGE_TEXT_DEFAULTS[cfg.id]?.[field] || '';
+        });
+      });
+      return catalog;
+    }
+
+    function connectRealtime() {
+      if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+      realtimeChannel = supabaseClient.channel('jiuyue-public-live-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'game_state', filter: 'id=eq.main' }, (payload) => {
+          if (!payload.new || cloudSaveInFlight) return;
+          const nextVersion = Number(payload.new.version || 0);
+          if (nextVersion <= Number(stateVersion || 0)) return;
+          stateVersion = nextVersion;
+          remoteStateMissing = false;
+          mergeIntoState(payload.new.state, true);
+          renderAll();
+          syncViewerTimerTicker();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'site_content', filter: 'id=eq.main' }, (payload) => {
+          if (!payload.new) return;
+          siteContent = payload.new.content || { texts: {} };
+          applySiteContent();
+          renderAll();
+        })
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Supabase Realtime 状态：', status);
+        });
+    }
+
+    async function loadState() {
+      // 只把旧 localStorage 作为首次迁移来源；云端一旦有数据，以云端为准。
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          mergeIntoState(parsed, false);
+          const safeCopy = { ...parsed };
+          delete safeCopy.adminPin;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(safeCopy));
+        }
+      } catch (e) { console.warn('旧本地缓存读取失败：', e); }
+
+      const { data, error } = await supabaseClient.from('game_state').select('state,version').eq('id', 'main').maybeSingle();
+      if (error) throw error;
+      if (data) {
+        stateVersion = Number(data.version);
+        remoteStateMissing = false;
+        mergeIntoState(data.state, false);
+      } else {
+        stateVersion = null;
+        remoteStateMissing = true;
+      }
+
+      const { data: contentRow, error: contentError } = await supabaseClient.from('site_content').select('content').eq('id', 'main').maybeSingle();
+      if (contentError) throw contentError;
+      siteContent = contentRow?.content || { texts: {} };
+      applySiteContent();
+      connectRealtime();
+    }
+
+    function saveState() {
+      if (!adminSessionToken) return Promise.resolve(false);
+      saveQueue = saveQueue.then(async () => {
+        const snapshot = structuredClone(state);
+        delete snapshot.adminPin;
+        cloudSaveInFlight = true;
+        try {
+          const result = await callAppApi('save-state', { state: snapshot, version: stateVersion }, adminSessionToken);
+          stateVersion = Number(result.version);
+          remoteStateMissing = false;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch (e) { console.warn('本地备用缓存写入失败：', e); }
+          return true;
+        } catch (error) {
+          if (error.status === 409) {
+            try { await refreshCloudState(false); } catch (_) {}
+            showToast('另一位管理员刚刚修改了数据，已重新载入云端版本。请检查后再操作。', 'error');
+          } else if (error.status === 401) {
+            showToast('管理员凭证已失效，请重新解锁。', 'error');
+            lockAdminMode();
+          } else {
+            showToast('云端保存失败：' + error.message, 'error');
+          }
+          return false;
+        } finally { cloudSaveInFlight = false; }
+      });
+      return saveQueue;
+    }
+
+    function syncViewerTimerTicker() {
+      if (viewerTimerInterval) { clearInterval(viewerTimerInterval); viewerTimerInterval = null; }
+      if (isAdmin || !state.timer.running) return;
+      viewerTimerInterval = setInterval(() => {
+        if (!state.timer.running) { clearInterval(viewerTimerInterval); viewerTimerInterval = null; return; }
+        if (state.timer.remainingSeconds > 0) {
+          state.timer.remainingSeconds -= 1;
+          renderTimer();
+        } else {
+          state.timer.running = false;
+          renderTimer();
+          clearInterval(viewerTimerInterval);
+          viewerTimerInterval = null;
+        }
+      }, 1000);
+    }
+
+    // ==================== 全局大屏倒计时器逻辑 ====================
+    function formatSeconds(sec) {
+      const safe = Math.max(0, Math.floor(sec));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderTimer() {
+      const t = state.timer;
+      const banner = document.getElementById('timerBanner');
+      const digits = document.getElementById('timerDigits');
+      const statusTag = document.getElementById('timerStatusTag');
+      const iconBox = document.getElementById('timerIconBox');
+      const toggleBtn = document.getElementById('timerToggleBtn');
+
+      document.getElementById('timerLabelDisplay').textContent = t.label || '本轮倒计时';
+      if (document.activeElement !== document.getElementById('timerLabelInput')) {
+        document.getElementById('timerLabelInput').value = t.label || '本轮倒计时';
+      }
+
+      digits.textContent = formatSeconds(t.remainingSeconds);
+
+      const isUrgent = t.remainingSeconds <= 30 && t.remainingSeconds > 0;
+      const isTimeUp = t.remainingSeconds === 0;
+
+      if (isTimeUp) {
+        banner.className = 'bg-gradient-to-r from-rose-950 via-slate-950 to-rose-950 border-2 border-rose-500 rounded-2xl p-4 sm:px-6 sm:py-4 shadow-2xl timer-urgent transition-all duration-300';
+        digits.className = 'text-4xl sm:text-6xl font-black tracking-wider text-rose-400 tabular-nums leading-none mt-1';
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-rose-500/25 border border-rose-500 flex items-center justify-center text-rose-400 text-2xl shrink-0';
+        statusTag.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-600 text-white';
+        statusTag.textContent = '⏰ 时间到！';
+      } else if (isUrgent) {
+        banner.className = 'bg-gradient-to-r from-rose-950/60 via-slate-900 to-slate-950 border-2 border-rose-500/80 rounded-2xl p-4 sm:px-6 sm:py-4 shadow-2xl timer-urgent transition-all duration-300';
+        digits.className = 'text-4xl sm:text-6xl font-black tracking-wider text-rose-400 tabular-nums leading-none mt-1';
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-rose-400 text-2xl shrink-0';
+        statusTag.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        statusTag.textContent = t.running ? '🔥 最后冲刺' : '已暂停（最后30秒）';
+      } else {
+        banner.className = 'bg-gradient-to-r from-slate-900 via-slate-900 to-slate-950 border-2 border-amber-500/40 rounded-2xl p-4 sm:px-6 sm:py-4 shadow-2xl transition-all duration-300';
+        digits.className = 'text-4xl sm:text-6xl font-black tracking-wider text-white tabular-nums leading-none mt-1';
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl shrink-0';
+        if (t.running) {
+          statusTag.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          statusTag.textContent = '● 计时进行中';
+        } else {
+          statusTag.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+          statusTag.textContent = t.remainingSeconds === t.initialSeconds ? '已就绪' : '已暂停';
+        }
+      }
+
+      if (t.running) {
+        toggleBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5 active:scale-95';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-pause"></i> 暂停';
+      } else {
+        toggleBtn.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5 active:scale-95';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-play"></i> 开始';
+      }
+    }
+
+    function updateTimerLabel(val) {
+      if (!isAdmin) return;
+      state.timer.label = val.trim() || '本轮倒计时';
+      saveState();
+      renderTimer();
+    }
+
+    function presetTimer(mins, secs) {
+      if (!isAdmin) return;
+      stopTimerInterval();
+      const total = mins * 60 + secs;
+      state.timer.initialSeconds = total;
+      state.timer.remainingSeconds = total;
+      state.timer.running = false;
+      document.getElementById('timerMinInput').value = mins;
+      document.getElementById('timerSecInput').value = secs;
+      saveState();
+      renderTimer();
+      showToast(`已设定倒计时：${formatSeconds(total)}`, 'info');
+    }
+
+    function applyCustomTimer() {
+      if (!isAdmin) return;
+      const mins = Math.max(0, Math.min(99, parseInt(document.getElementById('timerMinInput').value, 10) || 0));
+      const secs = Math.max(0, Math.min(59, parseInt(document.getElementById('timerSecInput').value, 10) || 0));
+      const total = mins * 60 + secs;
+      if (total <= 0) {
+        showToast('倒计时时间必须大于 0 秒', 'error');
+        return;
+      }
+      presetTimer(mins, secs);
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startAdminTimerLoop() {
+      if (!isAdmin || timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (!state.timer.running) { stopTimerInterval(); return; }
+        if (state.timer.remainingSeconds > 0) {
+          state.timer.remainingSeconds -= 1;
+          renderTimer();
+          if (state.timer.remainingSeconds % 5 === 0) saveState();
+          if (state.timer.remainingSeconds === 0) {
+            state.timer.running = false;
+            stopTimerInterval();
+            saveState();
+            renderTimer();
+            showToast(`⏰ 【${state.timer.label}】时间到！`, 'error');
+          }
+        } else {
+          state.timer.running = false;
+          stopTimerInterval();
+          saveState();
+          renderTimer();
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      if (!isAdmin) return;
+      if (state.timer.running) {
+        state.timer.running = false;
+        stopTimerInterval();
+        saveState();
+        renderTimer();
+      } else {
+        if (state.timer.remainingSeconds <= 0) state.timer.remainingSeconds = state.timer.initialSeconds || 60;
+        state.timer.running = true;
+        renderTimer();
+        saveState();
+        startAdminTimerLoop();
+      }
+    }
+
+    function resetTimer() {
+      if (!isAdmin) return;
+      stopTimerInterval();
+      state.timer.running = false;
+      state.timer.remainingSeconds = state.timer.initialSeconds;
+      saveState();
+      renderTimer();
+      showToast('倒计时已重置为初始设定时间', 'info');
+    }
+
+    // ==================== 云端管理员权限控制 ====================
+    function applyRoleUI() {
+      const badge = document.getElementById('roleBadge');
+      document.body.classList.toggle('is-admin', isAdmin);
+      document.body.classList.toggle('is-superadmin', isSuperAdmin);
+      if (isSuperAdmin) {
+        badge.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/40 flex items-center gap-1';
+        badge.innerHTML = '<i class="fa-solid fa-crown text-violet-300"></i> 超级管理员';
+      } else if (isAdmin) {
+        badge.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1';
+        badge.innerHTML = '<i class="fa-solid fa-user-shield text-amber-400"></i> 普通管理员';
+      } else {
+        badge.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1';
+        badge.innerHTML = '<i class="fa-solid fa-eye text-sky-400"></i> 查看者模式（只读）';
+      }
+      renderAll();
+      if (isAdmin && state.timer.running) startAdminTimerLoop();
+      else syncViewerTimerTicker();
+    }
+
+    function openUnlockModal() {
+      document.getElementById('unlockPinInput').value = '';
+      openModal('unlockModal');
+      setTimeout(() => document.getElementById('unlockPinInput').focus(), 80);
+    }
+
+    async function submitUnlock() {
+      const password = document.getElementById('unlockPinInput').value;
+      if (!password) { showToast('请输入管理员密码。', 'error'); return; }
+      const button = document.querySelector('#unlockModal button[onclick="submitUnlock()"]');
+      if (button) button.disabled = true;
+      try {
+        const result = await callAppApi('auth', { password });
+        adminSessionToken = result.token;
+        currentAdminRole = result.role;
+        isAdmin = true;
+        isSuperAdmin = result.role === 'superadmin';
+        closeModal('unlockModal');
+        applyRoleUI();
+        if (remoteStateMissing) {
+          const migrated = await saveState();
+          if (migrated) showToast('原设备的本地比赛数据已迁移到云端。', 'success');
+        }
+        showToast(isSuperAdmin ? '超级管理员已解锁。' : '普通管理员已解锁。', 'success');
+      } catch (error) {
+        showToast(error.message || '密码错误或服务器暂不可用。', 'error');
+      } finally {
+        if (button) button.disabled = false;
+        document.getElementById('unlockPinInput').value = '';
+      }
+    }
+
+    function lockAdminMode() {
+      stopTimerInterval();
+      adminSessionToken = null;
+      currentAdminRole = 'viewer';
+      isAdmin = false;
+      isSuperAdmin = false;
+      applyRoleUI();
+      showToast('已切换为查看者模式。', 'info');
+    }
+
+    function openPinSettingsModal() {
+      if (!isAdmin) return;
+      const wrap = document.getElementById('pinTargetWrap');
+      const select = document.getElementById('pinTargetRole');
+      if (isSuperAdmin) { wrap.classList.remove('hidden'); select.value = 'admin'; }
+      else { wrap.classList.add('hidden'); select.value = 'admin'; }
+      document.getElementById('newPinInput').value = '';
+      openModal('pinSettingsModal');
+    }
+
+    async function saveNewPin() {
+      if (!isAdmin || !adminSessionToken) return;
+      const newPassword = document.getElementById('newPinInput').value;
+      const targetRole = document.getElementById('pinTargetRole').value;
+      if (newPassword.length < 12) { showToast('新密码至少需要 12 个字符。', 'error'); return; }
+      try {
+        await callAppApi('change-password', { targetRole, newPassword }, adminSessionToken);
+        closeModal('pinSettingsModal');
+        document.getElementById('newPinInput').value = '';
+        showToast('管理员密码已更新。', 'success');
+      } catch (error) { showToast('修改密码失败：' + error.message, 'error'); }
+    }
+
+    function openContentEditor() {
+      if (!isSuperAdmin) return;
+      const catalog = collectAllPageText();
+      const saved = siteContent?.texts || {};
+      const complete = { ...catalog, ...saved };
+      document.getElementById('siteContentJson').value = JSON.stringify(complete, null, 2);
+      openModal('contentEditorModal');
+    }
+
+    let siteContentSaveInFlight = false;
+    async function saveSiteContent() {
+      if (!isSuperAdmin || !adminSessionToken || siteContentSaveInFlight) return;
+      const editor = document.getElementById('siteContentJson');
+      const saveButton = document.getElementById('saveSiteContentButton');
+      let texts;
+      try {
+        texts = JSON.parse(editor.value || '{}');
+        if (!texts || typeof texts !== 'object' || Array.isArray(texts)) throw new Error('内容必须是 JSON 对象。');
+        const payloadText = JSON.stringify({ texts });
+        if (payloadText.length > 100_000) throw new Error(`页面文案配置为 ${payloadText.length.toLocaleString()} 字符，超过服务器 100,000 字符上限，请精简文字后再保存。`);
+      } catch (error) {
+        showToast('JSON 检查失败：' + error.message, 'error');
+        return;
+      }
+
+      siteContentSaveInFlight = true;
+      if (saveButton) { saveButton.disabled = true; saveButton.textContent = '正在保存…'; }
+      try {
+        await callAppApi('save-content', { content: { texts } }, adminSessionToken);
+        siteContent = { texts };
+        // 只把新文案应用到当前已登记节点，不重新渲染整页，避免保存时长时间卡顿。
+        applySiteContent();
+        closeModal('contentEditorModal');
+        showToast('页面文字已保存并同步。', 'success');
+      } catch (error) {
+        showToast('页面文字保存失败：' + error.message, 'error');
+      } finally {
+        siteContentSaveInFlight = false;
+        if (saveButton) { saveButton.disabled = false; saveButton.textContent = '保存并同步所有用户'; }
+      }
+    }
+
+    // ==================== 通用模态框与 Toast ====================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-500 text-rose-200',
+        info: 'bg-slate-900/95 border-amber-500 text-amber-200'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        error: 'fa-circle-exclamation text-rose-400',
+        info: 'fa-bell text-amber-400'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${styles[type]}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function addLog(text, tag = '系统', badgeType = 'neutral') {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 8);
+      state.logs.unshift({
+        id: Date.now() + Math.random(),
+        time: timeStr,
+        tag,
+        text,
+        badgeType
+      });
+      if (state.logs.length > 100) state.logs.pop();
+      saveState();
+      renderLogs();
+    }
+
+    function clearLogsOnly() {
+      if (!isAdmin) return;
+      state.logs = [];
+      saveState();
+      renderLogs();
+      showToast('已清空日志记录', 'info');
+    }
+
+    // ==================== 多标签页切换 ====================
+    function switchTab(tabId) {
+      activeTab = tabId;
+      renderTabs();
+
+      document.getElementById('tab-overview').classList.toggle('hidden', tabId !== 'overview');
+      document.getElementById('tab-final').classList.toggle('hidden', tabId !== 'final');
+
+      const stagePanel = document.getElementById('tab-stage');
+      if (tabId.startsWith('stage')) {
+        stagePanel.classList.remove('hidden');
+        renderStageDetail(tabId);
+      } else {
+        stagePanel.classList.add('hidden');
+      }
+
+      if (tabId === 'overview') renderOverview();
+      if (tabId === 'final') renderFinal();
+      registerVisiblePageText();
+      applySiteContent();
+    }
+
+    function renderTabs() {
+      const tabs = [
+        { id: 'overview', label: '总览与军需商店', icon: 'fa-store' },
+        ...STAGE_CONFIGS.map(s => ({ id: s.id, label: s.shortTitle, icon: s.icon })),
+        { id: 'final', label: '最终大决战（抽毛巾）', icon: 'fa-trophy' }
+      ];
+
+      const container = document.getElementById('navTabs');
+      container.innerHTML = tabs.map(t => {
+        const active = activeTab === t.id;
+        return `
+          <button onclick="switchTab('${t.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap transition flex items-center gap-1.5 shrink-0 ${
+              active
+                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/80'
+            }">
+            <i class="fa-solid ${t.icon}"></i>
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==================== 队伍名称与手动微调 ====================
+    function updateTeamName(teamKey, val) {
+      if (!isAdmin) return;
+      const trimmed = val.trim() || (teamKey === 'red' ? '红队' : '蓝队');
+      state.teams[teamKey].name = trimmed;
+      saveState();
+      renderAll();
+    }
+
+    function openManualAdjustModal() {
+      if (!isAdmin) return;
+      selectAdjTeam('red');
+      document.getElementById('adjAmountInput').value = '';
+      document.getElementById('adjReasonInput').value = '';
+      openModal('manualAdjustModal');
+    }
+
+    function selectAdjTeam(teamKey) {
+      manualAdjTeam = teamKey;
+      const redBtn = document.getElementById('adjTeamRedBtn');
+      const blueBtn = document.getElementById('adjTeamBlueBtn');
+      if (teamKey === 'red') {
+        redBtn.className = 'py-2 rounded-xl bg-rose-600 text-white font-black text-sm border border-rose-400';
+        blueBtn.className = 'py-2 rounded-xl bg-slate-800 text-slate-400 font-black text-sm border border-slate-700';
+      } else {
+        blueBtn.className = 'py-2 rounded-xl bg-sky-600 text-white font-black text-sm border border-sky-400';
+        redBtn.className = 'py-2 rounded-xl bg-slate-800 text-slate-400 font-black text-sm border border-slate-700';
+      }
+    }
+
+    function submitManualAdjust() {
+      if (!isAdmin) return;
+      const delta = parseInt(document.getElementById('adjAmountInput').value, 10);
+      const reason = document.getElementById('adjReasonInput').value.trim() || '管理员手动微调';
+      if (isNaN(delta) || delta === 0) {
+        showToast('请输入非零的有效金额', 'error');
+        return;
+      }
+      const fin = getTeamFinance(manualAdjTeam);
+      if (fin.balance + delta < 0) {
+        showToast('调整后余额不能小于 0！', 'error');
+        return;
+      }
+      state.teams[manualAdjTeam].manualBonus += delta;
+      const sign = delta > 0 ? '+' : '-';
+      addLog(`【${state.teams[manualAdjTeam].name}】${reason}：${sign}¥${Math.abs(delta).toLocaleString()}`, '手动微调', manualAdjTeam);
+      saveState();
+      closeModal('manualAdjustModal');
+      renderAll();
+      showToast('总余额微调已完成', 'success');
+    }
+
+    // ==================== 四大关卡操作逻辑 ====================
+    function toggleStageMode(stageId) {
+      if (!isAdmin) return;
+      stageModes[stageId] *= -1;
+      renderStageDetail(stageId);
+    }
+
+    function adjustStageEarned(stageId, teamKey, delta, notePrefix = '关卡记账') {
+      if (!isAdmin) return;
+      const stData = state.stages[stageId];
+      const currentVal = teamKey === 'red' ? stData.redEarned : stData.blueEarned;
+      const fin = getTeamFinance(teamKey);
+
+      if (currentVal + delta < 0) {
+        showToast(`本关已获得金额不足 ¥${Math.abs(delta).toLocaleString()}，无法扣减！`, 'error');
+        return;
+      }
+      if (fin.balance + delta < 0) {
+        showToast(`${state.teams[teamKey].name} 当前可用余额不足以扣除 ¥${Math.abs(delta).toLocaleString()}（部分资金可能已购买道具）`, 'error');
+        return;
+      }
+
+      if (teamKey === 'red') stData.redEarned += delta;
+      else stData.blueEarned += delta;
+
+      const cfg = STAGE_CONFIGS.find(c => c.id === stageId);
+      const sign = delta >= 0 ? '+' : '-';
+      addLog(
+        `【${state.teams[teamKey].name}】${notePrefix}：${sign}¥${Math.abs(delta).toLocaleString()}（本关累计 ¥${(teamKey === 'red' ? stData.redEarned : stData.blueEarned).toLocaleString()}）`,
+        cfg.shortTitle,
+        teamKey
+      );
+      saveState();
+      renderTopHeader();
+      renderStageDetail(stageId);
+    }
+
+    function applyCustomStageAmount(stageId, teamKey, direction) {
+      if (!isAdmin) return;
+      const input = document.getElementById(`customStage_${stageId}_${teamKey}`);
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val <= 0) {
+        showToast('请输入大于 0 的整数金额', 'error');
+        return;
+      }
+      adjustStageEarned(stageId, teamKey, val * direction, direction > 0 ? '手动录入奖金' : '手动扣减金额');
+      input.value = '';
+    }
+
+    function updateStageRules(stageId, val) {
+      if (!isAdmin) return;
+      state.stages[stageId].rules = val.trim();
+      saveState();
+      showToast('关卡规则说明已更新', 'success');
+    }
+
+    function updateStageAdminNotes(stageId, val) {
+      if (!isAdmin || !state.stages[stageId]) return;
+      state.stages[stageId].adminNotes = val;
+      saveState().then((ok) => {
+        if (ok) showToast('管理员内部关卡备注已保存并同步', 'success');
+      });
+    }
+
+    function updateStageReport(stageId) {
+      if (!isAdmin) return;
+      const stData = state.stages[stageId];
+      stData.winner = document.getElementById(`stageWinner_${stageId}`).value;
+      stData.metric = document.getElementById(`stageMetric_${stageId}`).value.trim();
+      stData.report = document.getElementById(`stageReport_${stageId}`).value.trim();
+
+      const cfg = STAGE_CONFIGS.find(c => c.id === stageId);
+      addLog(`管理员更新了【${cfg.shortTitle}】的关卡报告与胜负结果`, cfg.shortTitle, 'neutral');
+      saveState();
+      renderStageDetail(stageId);
+      showToast('关卡结果报告已保存！', 'success');
+    }
+
+    // ==================== 军需商店与背包逻辑 ====================
+    function buyItem(itemId, teamKey) {
+      if (!isAdmin) return;
+      const item = state.shop.find(i => i.id === itemId);
+      const fin = getTeamFinance(teamKey);
+      if (!item) return;
+
+      if (item.stock <= 0) {
+        showToast(`【${item.name}】库存已售罄！`, 'error');
+        return;
+      }
+      if (fin.balance < item.price) {
+        showToast(`${state.teams[teamKey].name} 可用余额不足（需 ¥${item.price.toLocaleString()}）`, 'error');
+        return;
+      }
+
+      item.stock -= 1;
+      const bag = state.teams[teamKey].bag;
+      const existing = bag.find(b => b.itemId === item.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        bag.push({
+          uid: Date.now() + Math.random(),
+          itemId: item.id,
+          name: item.name,
+          icon: item.icon,
+          price: item.price,
+          desc: item.desc,
+          qty: 1,
+          usedCount: 0
+        });
+      }
+
+      addLog(`【${state.teams[teamKey].name}】花费 ¥${item.price.toLocaleString()} 购买了【${item.name}】`, '军需商店', teamKey);
+      showToast(`${state.teams[teamKey].name} 成功购入【${item.name}】！`, 'success');
+      saveState();
+      renderAll();
+    }
+
+    function useBagItem(teamKey, uid) {
+      if (!isAdmin) return;
+      const entry = state.teams[teamKey].bag.find(b => b.uid === uid);
+      if (!entry || entry.qty <= 0) return;
+
+      entry.qty -= 1;
+      entry.usedCount += 1;
+      addLog(`⚡ 道具核销：【${state.teams[teamKey].name}】在决战中使用了【${entry.name}】`, '决战核销', teamKey);
+      showToast(`${state.teams[teamKey].name} 已核销使用【${entry.name}】！`, 'info');
+      saveState();
+      renderAll();
+    }
+
+    function refundBagItem(teamKey, uid) {
+      if (!isAdmin) return;
+      const bag = state.teams[teamKey].bag;
+      const entry = bag.find(b => b.uid === uid);
+      if (!entry || entry.qty <= 0) return;
+
+      entry.qty -= 1;
+      const shopItem = state.shop.find(i => i.id === entry.itemId);
+      if (shopItem) shopItem.stock += 1;
+
+      if (entry.qty === 0 && entry.usedCount === 0) {
+        state.teams[teamKey].bag = bag.filter(b => b.uid !== uid);
+      }
+
+      addLog(`↩️ 道具退货：【${state.teams[teamKey].name}】退还【${entry.name}】，返还 ¥${entry.price.toLocaleString()}`, '军需商店', teamKey);
+      showToast(`已退还【${entry.name}】并退回余额`, 'info');
+      saveState();
+      renderAll();
+    }
+
+    function openItemModal(itemId = null) {
+      if (!isAdmin) return;
+      const title = document.getElementById('itemModalTitle');
+      if (itemId) {
+        const item = state.shop.find(i => i.id === itemId);
+        if (!item) return;
+        title.textContent = '编辑军需道具';
+        document.getElementById('editItemId').value = item.id;
+        document.getElementById('itemNameInput').value = item.name;
+        document.getElementById('itemPriceInput').value = item.price;
+        document.getElementById('itemStockInput').value = item.stock;
+        document.getElementById('itemIconInput').value = item.icon;
+        document.getElementById('itemDescInput').value = item.desc;
+      } else {
+        title.textContent = '新增决战道具';
+        document.getElementById('editItemId').value = '';
+        document.getElementById('itemNameInput').value = '';
+        document.getElementById('itemPriceInput').value = '5000';
+        document.getElementById('itemStockInput').value = '3';
+        document.getElementById('itemIconInput').value = '⚡';
+        document.getElementById('itemDescInput').value = '';
+      }
+      openModal('itemModal');
+    }
+
+    function saveItem() {
+      if (!isAdmin) return;
+      const editId = document.getElementById('editItemId').value;
+      const name = document.getElementById('itemNameInput').value.trim();
+      const price = parseInt(document.getElementById('itemPriceInput').value, 10);
+      const stock = parseInt(document.getElementById('itemStockInput').value, 10);
+      const icon = document.getElementById('itemIconInput').value.trim() || '🎁';
+      const desc = document.getElementById('itemDescInput').value.trim() || '抽毛巾大决战专用战术道具';
+
+      if (!name || isNaN(price) || price < 0 || isNaN(stock) || stock < 0) {
+        showToast('请完整填写道具名称、有效价格与库存数量', 'error');
+        return;
+      }
+
+      if (editId) {
+        const item = state.shop.find(i => i.id === editId);
+        if (item) {
+          item.name = name;
+          item.price = price;
+          item.stock = stock;
+          item.icon = icon;
+          item.desc = desc;
+          addLog(`管理员修改了道具【${name}】（售价 ¥${price.toLocaleString()}，库存 ${stock}）`, '军需商店', 'neutral');
+          showToast(`已更新道具【${name}】`, 'success');
+        }
+      } else {
+        state.shop.push({ id: 'custom_' + Date.now(), name, price, stock, icon, desc });
+        addLog(`管理员上架了新道具【${name}】（售价 ¥${price.toLocaleString()}）`, '军需商店', 'neutral');
+        showToast(`已上架新道具【${name}】`, 'success');
+      }
+
+      saveState();
+      closeModal('itemModal');
+      renderOverview();
+    }
+
+    function deleteShopItem(itemId) {
+      if (!isAdmin) return;
+      const item = state.shop.find(i => i.id === itemId);
+      if (!item) return;
+      state.shop = state.shop.filter(i => i.id !== itemId);
+      addLog(`管理员下架删除了道具【${item.name}】`, '军需商店', 'neutral');
+      showToast(`已删除道具【${item.name}】`, 'info');
+      saveState();
+      renderOverview();
+    }
+
+    // ==================== 最终大决战三局两胜逻辑 ====================
+    function setFinalRoundWinner(idx, teamKey) {
+      if (!isAdmin) return;
+      const round = state.finalRounds[idx];
+      round.winner = round.winner === teamKey ? null : teamKey;
+      if (round.winner) {
+        addLog(`🏆 抽毛巾大决战【${round.title}】判给【${state.teams[teamKey].name}】获胜！`, '大决战', teamKey);
+      } else {
+        addLog(`取消了【${round.title}】的胜负判定`, '大决战', 'neutral');
+      }
+      saveState();
+      renderTopHeader();
+      renderFinal();
+    }
+
+    function updateFinalRoundNote(idx, noteVal) {
+      if (!isAdmin) return;
+      state.finalRounds[idx].note = noteVal.trim();
+      saveState();
+      showToast('本局战报备注已保存', 'success');
+    }
+
+    // ==================== 数据备份、导入与重置 ====================
+    function exportJsonBackup() {
+      if (!isAdmin) return;
+      const exportData = { ...state, timer: { ...state.timer, running: false } };
+      delete exportData.adminPin;
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `旧约复习决战备份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON 数据备份已导出下载！', 'success');
+    }
+
+    function triggerImportJson() {
+      if (!isAdmin) return;
+      document.getElementById('importJsonInput').click();
+    }
+
+    function handleImportJson(event) {
+      if (!isAdmin) return;
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.teams || !parsed.stages || !parsed.shop) {
+            throw new Error('备份文件格式不匹配');
+          }
+          stopTimerInterval();
+          const safeParsed = { ...parsed };
+          delete safeParsed.adminPin;
+          state = { ...state, ...safeParsed, timer: { ...state.timer, ...(safeParsed.timer || {}), running: false } };
+          saveState();
+          renderAll();
+          showToast('JSON 备份数据已成功导入恢复！', 'success');
+        } catch (err) {
+          showToast('导入失败：请选择有效的 JSON 备份文件', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportTextReport() {
+      const redFin = getTeamFinance('red');
+      const blueFin = getTeamFinance('blue');
+      let winsRed = 0, winsBlue = 0;
+      state.finalRounds.forEach(r => {
+        if (r.winner === 'red') winsRed++;
+        if (r.winner === 'blue') winsBlue++;
+      });
+
+      const lines = [
+        '====================================',
+        '旧约概论总复习 & 抽毛巾大决战 战报汇总',
+        `导出时间：${new Date().toLocaleString()}`,
+        '====================================',
+        `【${state.teams.red.name}】累计获得：¥${redFin.totalEarned} | 已消费：¥${redFin.totalSpent} | 剩余：¥${redFin.balance}`,
+        `【${state.teams.blue.name}】累计获得：¥${blueFin.totalEarned} | 已消费：¥${blueFin.totalSpent} | 剩余：¥${blueFin.balance}`,
+        '',
+        '--- 四大关卡战况 ---',
+        ...STAGE_CONFIGS.map(cfg => {
+          const st = state.stages[cfg.id];
+          return `${cfg.fullTitle}：红队 ¥${st.redEarned} vs 蓝队 ¥${st.blueEarned} | 亮点：${st.metric || '无'} | 总结：${st.report || '无'}`;
+        }),
+        '',
+        `--- 最终大决战（三局两胜）：${winsRed} : ${winsBlue} ---`,
+        ...state.finalRounds.map(r => {
+          const wName = r.winner === 'red' ? state.teams.red.name : (r.winner === 'blue' ? state.teams.blue.name : '未定');
+          return `${r.title}：胜者【${wName}】 | 战报：${r.note || '无'}`;
+        }),
+        '',
+        '--- 军需道具持有情况 ---',
+        `红队背包：${state.teams.red.bag.map(b => `${b.name}(可用${b.qty}/已用${b.usedCount})`).join('、') || '无'}`,
+        `蓝队背包：${state.teams.blue.bag.map(b => `${b.name}(可用${b.qty}/已用${b.usedCount})`).join('、') || '无'}`
+      ];
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `旧约复习大决战战报_${new Date().toISOString().slice(0, 10)}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('完整文本战报已导出下载！', 'success');
+    }
+
+    function openResetModal() {
+      if (!isAdmin) return;
+      openModal('resetModal');
+    }
+
+    function confirmFullReset() {
+      if (!isAdmin) return;
+      stopTimerInterval();
+      state = {
+        timer: {
+          label: '本轮倒计时',
+          initialSeconds: 300,
+          remainingSeconds: 300,
+          running: false
+        },
+        teams: {
+          red: { name: '犹大狮子队（红）', manualBonus: 0, bag: [] },
+          blue: { name: '大卫勇士队（蓝）', manualBonus: 0, bag: [] }
+        },
+        stages: {
+          stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '' },
+          stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '' },
+          stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '' },
+          stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '' }
+        },
+        finalRounds: [
+          { title: '第一局 · 先锋对决', winner: null, note: '' },
+          { title: '第二局 · 军需战术战', winner: null, note: '' },
+          { title: '决胜局 · 终极全员战', winner: null, note: '' }
+        ],
+        shop: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
+        logs: []
+      };
+      addLog('管理员已重置全部活动数据，准备开启新一场旧约决战！', '系统', 'neutral');
+      saveState();
+      closeModal('resetModal');
+      renderAll();
+      showToast('全部数据已重置完成', 'success');
+    }
+
+    // ==================== 视图渲染函数 ====================
+    function renderTopHeader() {
+      const redFin = getTeamFinance('red');
+      const blueFin = getTeamFinance('blue');
+
+      document.getElementById('redNameDisplay').setAttribute('data-content-ignore', '');
+      document.getElementById('redNameDisplay').textContent = state.teams.red.name;
+      document.getElementById('redNameInput').value = state.teams.red.name;
+      document.getElementById('redTotalEarned').textContent = `¥${redFin.totalEarned.toLocaleString()}`;
+      document.getElementById('redTotalSpent').textContent = `¥${redFin.totalSpent.toLocaleString()}`;
+      document.getElementById('redBalance').textContent = redFin.balance.toLocaleString();
+
+      document.getElementById('blueNameDisplay').setAttribute('data-content-ignore', '');
+      document.getElementById('blueNameDisplay').textContent = state.teams.blue.name;
+      document.getElementById('blueNameInput').value = state.teams.blue.name;
+      document.getElementById('blueTotalEarned').textContent = `¥${blueFin.totalEarned.toLocaleString()}`;
+      document.getElementById('blueTotalSpent').textContent = `¥${blueFin.totalSpent.toLocaleString()}`;
+      document.getElementById('blueBalance').textContent = blueFin.balance.toLocaleString();
+
+      let winsRed = 0, winsBlue = 0;
+      state.finalRounds.forEach(r => {
+        if (r.winner === 'red') winsRed++;
+        if (r.winner === 'blue') winsBlue++;
+      });
+      document.getElementById('topScoreRed').textContent = winsRed;
+      document.getElementById('topScoreBlue').textContent = winsBlue;
+    }
+
+    function renderOverview() {
+      document.getElementById('thRedName').innerHTML = `<span data-content-ignore>${state.teams.red.name}</span>获得`;
+      document.getElementById('thBlueName').innerHTML = `<span data-content-ignore>${state.teams.blue.name}</span>获得`;
+
+      const tbody = document.getElementById('summaryTableBody');
+      let sumRed = 0, sumBlue = 0;
+
+      const rowsHtml = STAGE_CONFIGS.map(cfg => {
+        const st = state.stages[cfg.id];
+        sumRed += st.redEarned;
+        sumBlue += st.blueEarned;
+
+        let winnerBadge = '';
+        if (st.winner === 'red') winnerBadge = `<span class="ml-2 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[11px] font-black">红队胜</span>`;
+        if (st.winner === 'blue') winnerBadge = `<span class="ml-2 px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[11px] font-black">蓝队胜</span>`;
+        if (st.winner === 'draw') winnerBadge = `<span class="ml-2 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px] font-black">平局</span>`;
+
+        const summaryText = [st.metric, st.report].filter(Boolean).join(' · ');
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-3 font-bold text-white">
+              <div class="flex items-center">
+                <i class="fa-solid ${cfg.icon} text-amber-400 mr-2 w-4 text-center"></i>
+                <span data-content-ignore>${cfg.fullTitle}</span>
+                ${winnerBadge}
+              </div>
+            </td>
+            <td class="py-3 px-3 text-right font-black text-rose-400 tabular-nums">¥${st.redEarned.toLocaleString()}</td>
+            <td class="py-3 px-3 text-right font-black text-sky-400 tabular-nums">¥${st.blueEarned.toLocaleString()}</td>
+            <td class="py-3 px-3 text-xs text-slate-400 max-w-xs truncate hidden sm:table-cell">${summaryText ? `<span data-content-ignore>${summaryText}</span>` : '暂未填写本关战报'}</td>
+            <td class="py-3 px-3 text-right">
+              <button onclick="switchTab('${cfg.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-slate-300 text-xs font-black transition">
+                进入子页
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const bonusRed = state.teams.red.manualBonus || 0;
+      const bonusBlue = state.teams.blue.manualBonus || 0;
+      const bonusRow = (bonusRed !== 0 || bonusBlue !== 0) ? `
+        <tr class="bg-slate-950/40 text-xs text-slate-400">
+          <td class="py-2.5 px-3 font-bold">管理员手动微调金额</td>
+          <td class="py-2.5 px-3 text-right font-bold text-rose-300 tabular-nums">${bonusRed >= 0 ? '+' : ''}¥${bonusRed.toLocaleString()}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-sky-300 tabular-nums">${bonusBlue >= 0 ? '+' : ''}¥${bonusBlue.toLocaleString()}</td>
+          <td class="py-2.5 px-3 hidden sm:table-cell">场外/特殊调整</td>
+          <td></td>
+        </tr>
+      ` : '';
+
+      const totalRow = `
+        <tr class="bg-slate-950/80 font-black text-sm border-t-2 border-slate-700">
+          <td class="py-3 px-3 text-amber-400">累计获得总金额合计</td>
+          <td class="py-3 px-3 text-right text-rose-400 text-base tabular-nums">¥${(sumRed + bonusRed).toLocaleString()}</td>
+          <td class="py-3 px-3 text-right text-sky-400 text-base tabular-nums">¥${(sumBlue + bonusBlue).toLocaleString()}</td>
+          <td class="py-3 px-3 hidden sm:table-cell text-xs text-slate-500">自动同步至可用余额</td>
+          <td></td>
+        </tr>
+      `;
+
+      tbody.innerHTML = rowsHtml + bonusRow + totalRow;
+
+      const grid = document.getElementById('shopGrid');
+      if (state.shop.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm font-bold">商店暂无道具</div>`;
+      } else {
+        grid.innerHTML = state.shop.map(item => {
+          const soldOut = item.stock <= 0;
+          return `
+            <div class="bg-slate-950/90 border ${soldOut ? 'border-slate-800 opacity-65' : 'border-slate-800 hover:border-amber-500/50'} rounded-2xl p-4 flex flex-col justify-between transition group">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-2xl bg-slate-900 w-10 h-10 rounded-xl flex items-center justify-center border border-slate-800">${item.icon}</span>
+                    <div>
+                      <h3 class="font-black text-white text-sm sm:text-base leading-snug"><span data-content-ignore>${item.name}</span></h3>
+                      <span class="text-xs font-bold ${soldOut ? 'text-rose-400' : 'text-slate-400'}">
+                        ${soldOut ? '已售罄' : `剩余库存：<span data-content-ignore>${item.stock} 件</span>`}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="admin-only flex items-center gap-1">
+                    <button onclick="openItemModal('${item.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-amber-400 text-xs" title="编辑道具">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button onclick="deleteShopItem('${item.id}')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-950 text-slate-400 hover:text-rose-400 text-xs" title="删除道具">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed mb-3"><span data-content-ignore>${item.desc}</span></p>
+              </div>
+
+              <div class="pt-2 border-t border-slate-800/80 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-slate-500 font-bold">军需单价</span>
+                  <span class="text-lg font-black text-amber-400 tabular-nums">¥${item.price.toLocaleString()}</span>
+                </div>
+                <div class="admin-only grid grid-cols-2 gap-2">
+                  <button onclick="buyItem('${item.id}', 'red')" ${soldOut ? 'disabled' : ''}
+                    class="py-2 px-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-black text-xs transition active:scale-95 truncate">
+                    买给红队
+                  </button>
+                  <button onclick="buyItem('${item.id}', 'blue')" ${soldOut ? 'disabled' : ''}
+                    class="py-2 px-2 rounded-xl bg-sky-600/90 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-black text-xs transition active:scale-95 truncate">
+                    买给蓝队
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderBagCards('red', 'bagListRed', 'bagCountRed', 'bagTitleRed');
+      renderBagCards('blue', 'bagListBlue', 'bagCountBlue', 'bagTitleBlue');
+    }
+
+    function renderBagCards(teamKey, listElId, countElId = null, titleElId = null) {
+      const team = state.teams[teamKey];
+      const listEl = document.getElementById(listElId);
+      if (!listEl) return;
+
+      const totalAvailable = team.bag.reduce((acc, item) => acc + item.qty, 0);
+      if (countElId) document.getElementById(countElId).innerHTML = `<span data-content-ignore>${totalAvailable}</span> 件可用`;
+      if (titleElId) document.getElementById(titleElId).innerHTML = `<span data-content-ignore>${team.name}</span> · 已购军需背包`;
+
+      if (team.bag.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-5 text-xs text-slate-500 font-bold bg-slate-950/50 rounded-xl border border-dashed border-slate-800">暂未购买任何道具</div>`;
+        return;
+      }
+
+      listEl.innerHTML = team.bag.map(entry => {
+        const isDepleted = entry.qty === 0;
+        return `
+          <div class="bg-slate-950 border ${isDepleted ? 'border-slate-800/60 opacity-60' : 'border-slate-800'} rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-xl shrink-0">${entry.icon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-black text-sm text-white truncate" data-content-ignore>${entry.name}</span>
+                  <span class="px-2 py-0.5 rounded-md text-xs font-black ${isDepleted ? 'bg-slate-800 text-slate-500' : 'bg-amber-500/20 text-amber-300'}">
+                    可用 ×<span data-content-ignore>${entry.qty}</span>
+                  </span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">
+                  单价 ¥<span data-content-ignore>${entry.price.toLocaleString()}</span> · 已核销 <span data-content-ignore>${entry.usedCount}</span> 次
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-only flex items-center gap-1.5 shrink-0">
+              <button onclick="useBagItem('${teamKey}', ${entry.uid})" ${isDepleted ? 'disabled' : ''}
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-black text-xs transition active:scale-95">
+                核销使用
+              </button>
+              ${!isDepleted ? `
+                <button onclick="refundBagItem('${teamKey}', ${entry.uid})"
+                  class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/80 text-slate-400 hover:text-rose-300 font-bold text-xs transition" title="退还道具并退款">
+                  退还
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== 渲染四大关卡独立子页面 ====================
+    function renderStageDetail(stageId) {
+      const cfg = STAGE_CONFIGS.find(c => c.id === stageId);
+      const st = state.stages[stageId];
+      const mode = stageModes[stageId];
+      const container = document.getElementById('tab-stage');
+
+      const winnerLabels = {
+        none: '胜负未定 / 进行中',
+        red: `🏆 ${state.teams.red.name} 胜出`,
+        blue: `🏆 ${state.teams.blue.name} 胜出`,
+        draw: '🤝 双方平局'
+      };
+
+      const renderTeamCard = (teamKey) => {
+        const isRed = teamKey === 'red';
+        const earned = isRed ? st.redEarned : st.blueEarned;
+        const borderClass = isRed ? 'border-rose-500/40 from-rose-950/40' : 'border-sky-500/40 from-sky-950/40';
+        const badgeClass = isRed ? 'bg-rose-600' : 'bg-sky-600';
+        const textAccent = isRed ? 'text-rose-300' : 'text-sky-300';
+
+        const quickBtnsHtml = cfg.quickAmounts.map(val => {
+          const label = val >= 10000 ? `${val / 10000}万` : val;
+          const prefix = mode === 1 ? '+' : '-';
+          const btnColor = mode === 1
+            ? 'bg-slate-800 hover:bg-emerald-600 text-emerald-300 hover:text-white border-slate-700'
+            : 'bg-slate-800 hover:bg-rose-600 text-rose-300 hover:text-white border-slate-700';
+          return `
+            <button onclick="adjustStageEarned('${stageId}', '${teamKey}', ${val * mode}, '${cfg.shortTitle}快捷记账')"
+              class="py-2 px-1 rounded-xl border text-xs sm:text-sm font-black tabular-nums transition active:scale-95 ${btnColor}">
+              ${prefix}${label}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-gradient-to-b ${borderClass} to-slate-900 border-2 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg ${badgeClass} text-white font-black text-xs">${isRed ? '红队' : '蓝队'}</span>
+                <h3 class="font-black text-lg text-white"><span data-content-ignore>${state.teams[teamKey].name}</span></h3>
+              </div>
+              <span class="text-xs font-bold ${textAccent}">本关获得资金</span>
+            </div>
+
+            <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-4 flex items-baseline justify-between">
+              <span class="text-xs font-bold text-slate-400">本关累计入账</span>
+              <div class="text-3xl sm:text-4xl font-black text-amber-400 tabular-nums">
+                ¥${earned.toLocaleString()}
+              </div>
+            </div>
+
+            <div class="admin-only space-y-2.5 pt-2 border-t border-slate-800/80">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-400">快捷面额按钮</span>
+                <button onclick="toggleStageMode('${stageId}')"
+                  class="px-2.5 py-1 rounded-lg font-black transition ${
+                    mode === 1
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                  }">
+                  当前模式：${mode === 1 ? '+ 增加奖金' : '- 扣除金额'}（点击切换）
+                </button>
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                ${quickBtnsHtml}
+              </div>
+              <div class="flex gap-2 pt-1">
+                <input id="customStage_${stageId}_${teamKey}" type="number" placeholder="输入自定义金额..."
+                  class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+                <button onclick="applyCustomStageAmount('${stageId}', '${teamKey}', 1)"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm transition active:scale-95">
+                  + 加钱
+                </button>
+                <button onclick="applyCustomStageAmount('${stageId}', '${teamKey}', -1)"
+                  class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-700 font-black text-xs sm:text-sm transition active:scale-95">
+                  - 扣钱
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      container.innerHTML = `
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl space-y-6">
+          <!-- 关卡标题头 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-xl">
+                <i class="fa-solid ${cfg.icon}"></i>
+              </div>
+              <div>
+                <h2 class="text-xl sm:text-2xl font-black text-white">${cfg.fullTitle}</h2>
+                <p class="text-xs sm:text-sm text-slate-400">${cfg.subtitle}</p>
+              </div>
+            </div>
+            <span data-content-ignore class="px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm font-black text-amber-300">
+              ${winnerLabels[st.winner]}
+            </span>
+          </div>
+
+          <!-- 关卡规则与玩法说明（查看者可见，管理员可编辑） -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-book-open"></i> 本关规则与玩法说明
+              </span>
+              <span class="admin-only text-[11px] text-slate-500">修改文本框失焦后自动保存</span>
+            </div>
+            <p data-content-ignore class="viewer-only text-xs sm:text-sm text-slate-300 leading-relaxed">${st.rules || cfg.defaultRules}</p>
+            <textarea onchange="updateStageRules('${stageId}', this.value)" rows="2"
+              class="admin-only w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none">${st.rules || cfg.defaultRules}</textarea>
+          </div>
+
+          <!-- 管理员内部关卡提示：仅管理员与超级管理员界面显示 -->
+          <div data-content-ignore class="admin-only bg-violet-950/25 border border-violet-500/30 rounded-2xl p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black text-violet-300 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-user-shield"></i> 管理员内部提示 / 本关补充信息
+              </span>
+              <span class="text-[11px] text-violet-300/70">仅管理员界面显示 · 失焦后自动保存</span>
+            </div>
+            <textarea onchange="updateStageAdminNotes('${stageId}', this.value)" rows="7"
+              placeholder="在这里记录主持人提示、题目答案、关卡流程、评分细则、备用方案或其他内部信息……"
+              class="w-full bg-slate-950/90 border border-violet-500/25 focus:border-violet-400 rounded-xl px-3 py-3 text-xs sm:text-sm text-slate-200 leading-relaxed focus:outline-none resize-y">${st.adminNotes || ''}</textarea>
+          </div>
+
+          <!-- 红蓝两队本关资金看板 -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            ${renderTeamCard('red')}
+            ${renderTeamCard('blue')}
+          </div>
+
+          <!-- 关卡结果报告区 -->
+          <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check text-emerald-400"></i> 本关成绩与结果报告
+              </h3>
+              <span class="viewer-only text-xs text-slate-500 font-bold">只读展示</span>
+            </div>
+
+            <!-- 查看者模式展示 -->
+            <div class="viewer-only grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-bold mb-1">本关胜出方</div>
+                <div data-content-ignore class="font-black text-amber-300">${winnerLabels[st.winner]}</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-bold mb-1">${cfg.metricLabel}</div>
+                <div class="font-bold text-slate-200">${st.metric ? `<span data-content-ignore>${st.metric}</span>` : '暂未记录'}</div>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+                <div class="text-xs text-slate-500 font-bold mb-1">主持人战报总结</div>
+                <div class="font-bold text-slate-200">${st.report ? `<span data-content-ignore>${st.report}</span>` : '暂未填写总结'}</div>
+              </div>
+            </div>
+
+            <!-- 管理员模式编辑表单 -->
+            <div class="admin-only space-y-3">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-1">本关胜负判定</label>
+                  <select id="stageWinner_${stageId}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+                    <option value="none" ${st.winner === 'none' ? 'selected' : ''}>胜负未定 / 进行中</option>
+                    <option value="red" ${st.winner === 'red' ? 'selected' : ''}>红队（${state.teams.red.name}）胜出</option>
+                    <option value="blue" ${st.winner === 'blue' ? 'selected' : ''}>蓝队（${state.teams.blue.name}）胜出</option>
+                    <option value="draw" ${st.winner === 'draw' ? 'selected' : ''}>双方平局</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-400 mb-1">${cfg.metricLabel}</label>
+                  <input id="stageMetric_${stageId}" type="text" value="${st.metric.replace(/"/g, '&quot;')}" placeholder="${cfg.metricPlaceholder}"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-400 mb-1">详细结果报告 / 圣经复习亮点备注</label>
+                <textarea id="stageReport_${stageId}" rows="2" placeholder="记录本关精彩表现、复习要点或资金交易详情..."
+                  class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-200 focus:outline-none focus:border-amber-400">${st.report}</textarea>
+              </div>
+              <div class="flex justify-end">
+                <button onclick="updateStageReport('${stageId}')"
+                  class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition active:scale-95">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> 保存本关结果报告
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== 渲染最终大决战子页面 ====================
+    function renderFinal() {
+      let winsRed = 0, winsBlue = 0;
+      state.finalRounds.forEach(r => {
+        if (r.winner === 'red') winsRed++;
+        if (r.winner === 'blue') winsBlue++;
+      });
+
+      const banner = document.getElementById('finalChampionBanner');
+      if (winsRed >= 2) {
+        banner.className = 'px-4 py-2 rounded-xl bg-rose-600/30 border border-rose-400 text-sm sm:text-base font-black text-rose-200 animate-pulse';
+        banner.innerHTML = `🏆 总冠军诞生：<span data-content-ignore>${state.teams.red.name}</span>（<span data-content-ignore>${winsRed} : ${winsBlue}</span>）！`;
+      } else if (winsBlue >= 2) {
+        banner.className = 'px-4 py-2 rounded-xl bg-sky-600/30 border border-sky-400 text-sm sm:text-base font-black text-sky-200 animate-pulse';
+        banner.innerHTML = `🏆 总冠军诞生：<span data-content-ignore>${state.teams.blue.name}</span>（<span data-content-ignore>${winsRed} : ${winsBlue}</span>）！`;
+      } else {
+        banner.className = 'px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm font-black text-amber-300';
+        banner.innerHTML = `当前大比分 <span data-content-ignore>${winsRed} : ${winsBlue}</span>（三局两胜制）`;
+      }
+
+      const grid = document.getElementById('finalRoundsGrid');
+      grid.innerHTML = state.finalRounds.map((round, idx) => {
+        const wRed = round.winner === 'red';
+        const wBlue = round.winner === 'blue';
+        let statusText = '待决出胜负';
+        let cardBorder = 'border-slate-800';
+        if (wRed) {
+          statusText = `胜者：<span data-content-ignore>${state.teams.red.name}</span>`;
+          cardBorder = 'border-rose-500/60 bg-rose-950/20';
+        } else if (wBlue) {
+          statusText = `胜者：<span data-content-ignore>${state.teams.blue.name}</span>`;
+          cardBorder = 'border-sky-500/60 bg-sky-950/20';
+        }
+
+        return `
+          <div class="bg-slate-900 border-2 ${cardBorder} rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-black text-base text-white" data-content-ignore>${round.title}</span>
+                <span class="text-xs font-black px-2.5 py-0.5 rounded-full ${
+                  wRed ? 'bg-rose-600 text-white' : (wBlue ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-400')
+                }">${statusText}</span>
+              </div>
+
+              <div class="admin-only grid grid-cols-2 gap-2 my-3">
+                <button onclick="setFinalRoundWinner(${idx}, 'red')"
+                  class="py-2 rounded-xl font-black text-xs transition border ${
+                    wRed ? 'bg-rose-600 border-rose-400 text-white shadow-lg shadow-rose-600/30' : 'bg-slate-950 border-slate-700 text-slate-400 hover:border-rose-400'
+                  }">
+                  判红队胜
+                </button>
+                <button onclick="setFinalRoundWinner(${idx}, 'blue')"
+                  class="py-2 rounded-xl font-black text-xs transition border ${
+                    wBlue ? 'bg-sky-600 border-sky-400 text-white shadow-lg shadow-sky-600/30' : 'bg-slate-950 border-slate-700 text-slate-400 hover:border-sky-400'
+                  }">
+                  判蓝队胜
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="viewer-only text-xs text-slate-400 bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80">
+                战报：${round.note ? `<span data-content-ignore>${round.note}</span>` : '暂无战报记录'}
+              </div>
+              <div class="admin-only">
+                <input type="text" value="${round.note.replace(/"/g, '&quot;')}" onchange="updateFinalRoundNote(${idx}, this.value)"
+                  placeholder="输入本局战报备注（如存活名单/使用道具）..."
+                  class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('finalBagTitleRed').innerHTML = `<span data-content-ignore>${state.teams.red.name}</span> · 军需背包`;
+      document.getElementById('finalBagTitleBlue').innerHTML = `<span data-content-ignore>${state.teams.blue.name}</span> · 军需背包`;
+      renderBagCards('red', 'finalBagListRed');
+      renderBagCards('blue', 'finalBagListBlue');
+    }
+
+    // ==================== 渲染操作流水日志 ====================
+    function renderLogs() {
+      const container = document.getElementById('logContainer');
+      if (state.logs.length === 0) {
+        container.innerHTML = `<div class="text-center py-4 text-slate-500 text-xs">暂无操作记录</div>`;
+        return;
+      }
+
+      container.innerHTML = state.logs.map(log => {
+        let badgeStyle = 'bg-slate-800 text-slate-300';
+        if (log.badgeType === 'red') badgeStyle = 'bg-rose-950 text-rose-300 border border-rose-800/60';
+        if (log.badgeType === 'blue') badgeStyle = 'bg-sky-950 text-sky-300 border border-sky-800/60';
+
+        return `
+          <div class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg bg-slate-950/60 border border-slate-800/60">
+            <span data-content-ignore class="text-[11px] font-mono text-slate-500 shrink-0">${log.time}</span>
+            <span data-content-ignore class="text-[11px] font-bold px-2 py-0.5 rounded shrink-0 ${badgeStyle}">${log.tag}</span>
+            <span data-content-ignore class="text-slate-200 truncate">${log.text}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderTimer();
+      renderTabs();
+      renderTopHeader();
+      if (activeTab === 'overview') renderOverview();
+      if (activeTab.startsWith('stage')) renderStageDetail(activeTab);
+      if (activeTab === 'final') renderFinal();
+      renderLogs();
+      registerVisiblePageText();
+      applySiteContent();
+    }
+
+    // ==================== 启动初始化 ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      registerInitialPageText();
+      try {
+        await loadState();
+      } catch (error) {
+        console.error('云端初始化失败：', error);
+        showToast('云端连接失败，请检查 Supabase 项目配置和数据库 SQL。', 'error');
+      }
+      const mins = Math.floor(state.timer.initialSeconds / 60);
+      const secs = state.timer.initialSeconds % 60;
+      document.getElementById('timerMinInput').value = mins;
+      document.getElementById('timerSecInput').value = secs;
+      if (state.logs.length === 0) {
+        addLog('指挥台已启动！当前为云端查看者模式，管理员使用独立密码解锁。', '系统', 'neutral');
+      }
+      applyRoleUI();
+    });
+  </script>
+</body>
+</html>
