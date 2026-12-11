@@ -599,11 +599,11 @@
         fullTitle: '第一关：知足常乐（摩西五经）',
         subtitle: '创世记 — 申命记 · 翻牌竞购博弈与立约顺服',
         icon: 'fa-scale-balanced',
-        quickAmounts: [1, 5, 10, 100, 500, 1000, 5000, 10000, 100000],
-        defaultRules: '本关采用“翻牌竞购”机制：牌堆包含 1、5、10、100、500、1000、5000、10000、100000 元及“对方队员牌”。每翻一张牌前回答 1 道五经核心题；观战方随时可喊价收购主攻手手中的底牌！',
+        quickAmounts: [5, 10, 50, 100, 500, 1000, 2500, 5000, 10000],
+        defaultRules: '本关采用“翻牌竞购”机制：牌堆包含 5、10、50、100、500、1000、2500、5000、10000 元及“俘虏”牌。每翻开一张牌前回答 1 道五经核心题；观战方随时可喊价收购主攻手手中的底牌！',
         metricLabel: '翻牌结果 / 竞购交易亮点',
         metricPlaceholder: '例如：红队最终保留 10,000 牌；蓝队出价 3,000 买走红队首抽牌...',
-        guideTip: '提示：本关内置完整 1 元至 10 万元翻牌面额按钮，支持切换“+ 增加”或“- 扣除”处理两队互相竞购出价！'
+        guideTip: '提示：牌堆包含 9 张金额牌与 1 张俘虏牌，翻牌进度会实时同步给所有观察者。'
       },
       {
         id: 'stage2',
@@ -698,6 +698,16 @@
       }
     ];
 
+    // 第一关默认翻牌牌堆：所有牌开局均为背面朝上。
+    function createDefaultStage1FlipDeck() {
+      return [
+        ...[5, 10, 50, 100, 500, 1000, 2500, 5000, 10000].map(value => ({
+          id: `amount_${value}`, label: String(value), revealed: false, kind: 'amount'
+        })),
+        { id: 'card_prisoner', label: '俘虏', revealed: false, kind: 'prisoner' }
+      ];
+    }
+
     // ==================== 全局应用状态 ====================
     let isAdmin = false; // 默认进入为“查看者只读模式”
     let activeTab = 'overview';
@@ -718,10 +728,10 @@
         blue: { name: '尼希米建筑有限公司（蓝）', manualBonus: 0, bag: [] }
       },
       stages: {
-        stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
-        stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
-        stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
-        stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null }
+        stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, metric: '', report: '', questions: [], activeQuestionId: null, flipDeck: createDefaultStage1FlipDeck() },
+        stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, metric: '', report: '', questions: [], activeQuestionId: null },
+        stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, metric: '', report: '', questions: [], activeQuestionId: null },
+        stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, metric: '', report: '', questions: [], activeQuestionId: null }
       },
       finalRounds: [
         { title: '第一局 · 先锋对决', winner: null, note: '' },
@@ -757,6 +767,19 @@
       ['stage1', 'stage2', 'stage3', 'stage4'].forEach((stageId) => {
         const incoming = incomingStages[stageId] && typeof incomingStages[stageId] === 'object' ? incomingStages[stageId] : {};
         mergedStages[stageId] = { ...(state.stages[stageId] || {}), ...incoming };
+        // 管理员内部提示已移除，不再从云端状态保留该字段。
+        delete mergedStages[stageId].adminNotes;
+        if (stageId === 'stage1') {
+          const incomingDeck = Array.isArray(incoming.flipDeck)
+            ? incoming.flipDeck
+            : (Array.isArray(state.stages.stage1?.flipDeck) ? state.stages.stage1.flipDeck : createDefaultStage1FlipDeck());
+          mergedStages.stage1.flipDeck = incomingDeck.slice(0, 40).map((card, index) => ({
+            id: String(card?.id || `card_${index + 1}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100) || `card_${index + 1}`,
+            label: String(card?.label ?? '').trim().slice(0, 80) || `牌 ${index + 1}`,
+            revealed: Boolean(card?.revealed),
+            kind: card?.kind === 'prisoner' ? 'prisoner' : (card?.kind === 'amount' ? 'amount' : 'custom')
+          }));
+        }
         // 四个关卡统一维护独立题库；兼容旧版没有 questions 字段的状态
         const incomingQuestions = Array.isArray(incoming.questions) ? incoming.questions : (state.stages[stageId]?.questions || []);
         mergedStages[stageId].questions = incomingQuestions
@@ -1970,8 +1993,6 @@
       renderStageDetail(stageId);
     }
 
-    // 旧版 adminNotes 字段保留在云端状态中以兼容历史备份；新版界面改为四关独立题库。
-
     function updateStageReport(stageId) {
       if (!isAdmin) return;
       const stData = state.stages[stageId];
@@ -2188,6 +2209,12 @@
           const safeParsed = { ...parsed };
           delete safeParsed.adminPin;
           state = { ...state, ...safeParsed, timer: { ...state.timer, ...(safeParsed.timer || {}), running: false } };
+          state.stages = { ...state.stages };
+          ['stage1', 'stage2', 'stage3', 'stage4'].forEach(stageId => {
+            state.stages[stageId] = { ...(state.stages[stageId] || {}) };
+            delete state.stages[stageId].adminNotes;
+          });
+          if (!Array.isArray(state.stages.stage1.flipDeck)) state.stages.stage1.flipDeck = createDefaultStage1FlipDeck();
           saveState();
           renderAll();
           showToast('JSON 备份数据已成功导入恢复！', 'success');
@@ -2263,10 +2290,10 @@
           blue: { name: '大卫勇士队（蓝）', manualBonus: 0, bag: [] }
         },
         stages: {
-          stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
-          stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
-          stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null },
-          stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, adminNotes: '', metric: '', report: '', questions: [], activeQuestionId: null }
+          stage1: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[0].defaultRules, metric: '', report: '', questions: [], activeQuestionId: null, flipDeck: createDefaultStage1FlipDeck() },
+          stage2: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[1].defaultRules, metric: '', report: '', questions: [], activeQuestionId: null },
+          stage3: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[2].defaultRules, metric: '', report: '', questions: [], activeQuestionId: null },
+          stage4: { redEarned: 0, blueEarned: 0, winner: 'none', rules: STAGE_CONFIGS[3].defaultRules, metric: '', report: '', questions: [], activeQuestionId: null }
         },
         finalRounds: [
           { title: '第一局 · 先锋对决', winner: null, note: '' },
@@ -2484,6 +2511,121 @@
 
     // ==================== 四大关卡：公开出题板 + 管理员题库编辑 ====================
     // 四关题库和当前选题均属于公开比赛内容；不在公开状态中保存答案密钥。
+    // ==================== 第一关翻牌进度与牌堆管理 ====================
+    async function persistStage1FlipDeck(successMessage) {
+      renderStageDetail('stage1');
+      const saved = await saveState();
+      if (saved) showToast(successMessage, 'success');
+    }
+
+    function toggleStage1FlipCard(cardId) {
+      if (!isAdmin) return;
+      const deck = state.stages.stage1.flipDeck || (state.stages.stage1.flipDeck = createDefaultStage1FlipDeck());
+      const card = deck.find(item => item.id === cardId);
+      if (!card) return;
+      card.revealed = !card.revealed;
+      persistStage1FlipDeck(card.revealed ? '已翻开一张牌，进度已同步给所有人。' : '已盖回一张牌，进度已同步给所有人。');
+    }
+
+    function updateStage1FlipCardLabel(cardId, value) {
+      if (!isAdmin) return;
+      const card = state.stages.stage1.flipDeck?.find(item => item.id === cardId);
+      if (!card) return;
+      const label = String(value || '').trim().slice(0, 80);
+      if (!label) { showToast('牌面名称不能为空。', 'error'); renderStageDetail('stage1'); return; }
+      card.label = label;
+      persistStage1FlipDeck('牌面名称已修改并同步。');
+    }
+
+    function addStage1FlipCard() {
+      if (!isAdmin) return;
+      const input = document.getElementById('stage1NewFlipCardLabel');
+      const label = String(input?.value || '').trim().slice(0, 80);
+      if (!label) { showToast('请先输入新牌的名称或金额。', 'error'); input?.focus(); return; }
+      const deck = state.stages.stage1.flipDeck || (state.stages.stage1.flipDeck = createDefaultStage1FlipDeck());
+      if (deck.length >= 40) { showToast('牌堆最多管理 40 张牌。', 'error'); return; }
+      deck.push({ id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, label, revealed: false, kind: 'custom' });
+      persistStage1FlipDeck('新牌已加入牌堆，所有人都能看到更新。');
+    }
+
+    function deleteStage1FlipCard(cardId) {
+      if (!isAdmin) return;
+      const deck = state.stages.stage1.flipDeck || [];
+      const card = deck.find(item => item.id === cardId);
+      if (!card || !window.confirm(`确定从牌堆中删除「${card.label}」吗？`)) return;
+      if (deck.length <= 1) { showToast('牌堆至少需要保留 1 张牌。', 'error'); return; }
+      state.stages.stage1.flipDeck = deck.filter(item => item.id !== cardId);
+      persistStage1FlipDeck('牌已从牌堆移除并同步。');
+    }
+
+    function resetStage1FlipProgress() {
+      if (!isAdmin) return;
+      if (!window.confirm('确定将所有牌盖回去吗？牌堆内容和名称不会改变。')) return;
+      state.stages.stage1.flipDeck = (state.stages.stage1.flipDeck || []).map(card => ({ ...card, revealed: false }));
+      persistStage1FlipDeck('所有牌已盖回，翻牌进度已重置。');
+    }
+
+    function resetStage1FlipDeck() {
+      if (!isAdmin) return;
+      if (!window.confirm('确定恢复默认牌堆吗？当前新增、删除、改名和翻牌状态都会重置。')) return;
+      state.stages.stage1.flipDeck = createDefaultStage1FlipDeck();
+      persistStage1FlipDeck('默认牌堆已恢复，所有牌均为未翻开状态。');
+    }
+
+    function renderStage1FlipBoard(st) {
+      const deck = Array.isArray(st.flipDeck) ? st.flipDeck : (st.flipDeck = createDefaultStage1FlipDeck());
+      const revealedCount = deck.filter(card => card.revealed).length;
+      const progressPercent = deck.length ? Math.round(revealedCount / deck.length * 100) : 0;
+      const cardsHtml = deck.map((card, index) => {
+        const revealed = Boolean(card.revealed);
+        return `
+          <div class="relative min-h-[112px] rounded-2xl border-2 ${revealed ? 'border-amber-400/70 bg-gradient-to-br from-amber-500/20 to-orange-950/50' : 'border-slate-700 bg-gradient-to-br from-slate-800 to-slate-950'} p-3 flex flex-col items-center justify-center text-center gap-2 shadow-lg">
+            <span class="absolute top-2 left-2 text-[10px] font-black ${revealed ? 'text-amber-300' : 'text-slate-500'}">#${index + 1}</span>
+            ${revealed ? `<span class="text-xl sm:text-2xl font-black text-amber-200 break-all">${escapeAnnouncementHtml(card.label)}</span><span class="text-[10px] font-bold text-amber-300">已翻开</span>` : '<i class="fa-solid fa-clone text-2xl text-slate-500"></i><span class="text-sm font-black text-slate-300">未翻开</span>'}
+          </div>`;
+      }).join('');
+      const adminRows = deck.map((card, index) => `
+        <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-2 items-center rounded-xl bg-slate-950/80 border border-slate-800 p-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[10px] text-slate-500 font-black w-7 shrink-0">#${index + 1}</span>
+            <input aria-label="编辑第 ${index + 1} 张牌名称" value="${escapeAnnouncementHtml(card.label)}" onchange="updateStage1FlipCardLabel('${card.id}', this.value)" maxlength="80" class="min-w-0 w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+            ${card.kind === 'prisoner' ? '<span class="text-[10px] text-rose-300 font-black shrink-0">俘虏牌</span>' : ''}
+          </div>
+          <button onclick="toggleStage1FlipCard('${card.id}')" class="px-3 py-2 rounded-lg ${card.revealed ? 'bg-slate-700 hover:bg-slate-600 text-slate-100' : 'bg-emerald-700 hover:bg-emerald-600 text-white'} text-xs font-black whitespace-nowrap">${card.revealed ? '盖回去' : '翻开这张'}</button>
+          <button onclick="deleteStage1FlipCard('${card.id}')" class="px-3 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-800 border border-rose-500/30 text-rose-200 text-xs font-black">删除</button>
+        </div>`).join('');
+      return `
+        <section class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-amber-300 flex items-center gap-2"><i class="fa-solid fa-clone"></i> 第一关 · 翻牌进度公示</h3>
+              <p class="text-xs text-slate-400 mt-1">所有人都能看到当前进度；未翻开的牌不会显示牌面内容。</p>
+            </div>
+            <div class="text-right">
+              <div class="text-xl font-black text-white tabular-nums">${revealedCount} <span class="text-sm text-slate-500">/ ${deck.length}</span></div>
+              <div class="text-[10px] text-slate-400 font-bold">已翻开张数</div>
+            </div>
+          </div>
+          <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-400 transition-all" style="width:${progressPercent}%"></div></div>
+          ${deck.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">${cardsHtml}</div>` : '<div class="rounded-xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-500">牌堆目前为空，请管理员添加牌。</div>'}
+          <div class="admin-only border-t border-slate-800 pt-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-black text-slate-200">管理员牌堆管理</span>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="resetStage1FlipProgress()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-black">全部盖回</button>
+                <button onclick="resetStage1FlipDeck()" class="px-3 py-2 rounded-lg bg-rose-950/70 hover:bg-rose-900 border border-rose-500/30 text-rose-200 text-xs font-black">恢复默认牌堆</button>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="stage1NewFlipCardLabel" type="text" maxlength="80" placeholder="输入新牌名称或金额，例如：20000" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+              <button onclick="addStage1FlipCard()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 text-xs font-black"><i class="fa-solid fa-plus mr-1"></i>添加新牌</button>
+            </div>
+            <div class="space-y-2">${adminRows}</div>
+            <p class="text-[10px] text-slate-500">可编辑包括“俘虏”牌在内的所有牌面名称；每次翻开、盖回、增删或改名都会保存到云端并实时同步。</p>
+          </div>
+        </section>`;
+    }
+
     function renderStageQuestionBoard(stageId, st) {
       const questions = Array.isArray(st.questions) ? st.questions : [];
       const activeQuestion = questions.find(q => q.id === st.activeQuestionId) || null;
@@ -2680,6 +2822,9 @@
             <textarea onchange="updateStageRules('${stageId}', this.value)" rows="2"
               class="admin-only w-full bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 focus:outline-none">${st.rules || cfg.defaultRules}</textarea>
           </div>
+
+          <!-- 第一关独立翻牌进度公示；管理员控制牌堆，访客只读查看 -->
+          ${stageId === 'stage1' ? renderStage1FlipBoard(st) : ''}
 
           <!-- 四关题库管理：管理员编辑题库，观察者只看当前发布题目 -->
           ${renderStageQuestionBoard(stageId, st)}
